@@ -32,7 +32,7 @@ Tamerian Materials is organ 01 (Skeleton) of TRAI — the Tamerian Renaissance A
 | 04     | Vessels — mobility sovereignty      | Mela Nation            | EIN filed · early development                                   | a page inside [`trai-portfolio`](https://github.com/HeruAhmose/trai-portfolio) (the estate) — no separate repo                                              |
 | 05     | Skin — identity sovereignty         | MeLaNiNa               | EIN filed · early development                                   | a page inside [`trai-portfolio`](https://github.com/HeruAhmose/trai-portfolio) (the estate) — no separate repo                                              |
 | 06     | Hands — community reach             | TechBridge Collective  | Designed · not yet operating                                    | own repo: [`techbridge-collective`](https://github.com/HeruAhmose/techbridge-collective) → techbridge-collective.org                                        |
-| 07     | Lymphatic — regenerative return     | The Peoples Foundation | Operating under §508(c)(1)(A); no IRS determination represented | a page inside [`trai-portfolio`](https://github.com/HeruAhmose/trai-portfolio) (the estate) — no separate repo                                              |
+| 07     | Lymphatic — regenerative return     | The Peoples Foundation | EIN obtained · tax-exempt status pending counsel confirmation   | a page inside [`trai-portfolio`](https://github.com/HeruAhmose/trai-portfolio) (the estate) — no separate repo                                              |
 
 ## Features
 
