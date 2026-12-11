@@ -171,6 +171,7 @@ try {
             const caption = figure.querySelector("figcaption");
             const captionRect = caption.getBoundingClientRect();
             const research = document.querySelector("[data-matter-research]");
+            const position = research ? getComputedStyle(research).position : "";
             const fixed = [
               ...document.querySelectorAll(
                 ".trai-v5-launcher,[data-tamerian-sound]"
@@ -190,8 +191,7 @@ try {
               captionVisible:
                 captionRect.top >= 0 && captionRect.bottom <= innerHeight,
               captionObscured: overlaps,
-              researchInFlow:
-                !!research && getComputedStyle(research).position === "relative",
+              researchInFlow: position === "relative",
               source: new URL(image.src).pathname,
               width: image.naturalWidth,
               height: image.naturalHeight,
@@ -426,7 +426,9 @@ try {
     !navigation.destinations ||
     !navigation.researchInFlow
   ) {
-    throw new Error("Cinematic navigation contract: " + JSON.stringify(navigation));
+    throw new Error(
+      "Cinematic navigation contract: " + JSON.stringify(navigation)
+    );
   }
 
   const report = {
