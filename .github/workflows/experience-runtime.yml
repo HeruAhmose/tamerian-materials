@@ -35,14 +35,6 @@ jobs:
           cache: pnpm
       - name: Install locked graph
         run: pnpm install --frozen-lockfile
-      - name: Report exact browser-test formatting differences
-        shell: bash
-        run: |
-          set -euo pipefail
-          formatted="$(mktemp)"
-          pnpm exec prettier scripts/audit-experience-runtime.mjs > "$formatted"
-          diff -u scripts/audit-experience-runtime.mjs "$formatted" || test "$?" -eq 1
-          rm -f "$formatted"
       - name: Validate source and build
         run: |
           pnpm audit --audit-level=high

@@ -171,7 +171,9 @@ try {
             const caption = figure.querySelector("figcaption");
             const captionRect = caption.getBoundingClientRect();
             const research = document.querySelector("[data-matter-research]");
-            const position = research ? getComputedStyle(research).position : "";
+            const position = research
+              ? getComputedStyle(research).position
+              : "";
             const fixed = [
               ...document.querySelectorAll(
                 ".trai-v5-launcher,[data-tamerian-sound]"
