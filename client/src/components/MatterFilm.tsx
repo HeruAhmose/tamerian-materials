@@ -28,7 +28,8 @@ const chapters = [
     label: "03 / Function",
     title: "A material with a purpose",
     alt: "Exploded conceptual composite panel with signal paths",
-    caption: "Concept illustration · Not measured output or a validated device.",
+    caption:
+      "Concept illustration · Not measured output or a validated device.",
     copy: "The research investigates energy harvesting and sensing within a composite system. The proposed inputs, conversion mechanisms and readout require controlled experiments and a measured energy budget.",
     href: "#energy",
     action: "Explore the proposed mechanisms",

@@ -173,8 +173,7 @@ try {
               fits: rect.left >= -1 && rect.right <= innerWidth + 1,
               caption: caption.innerText,
               captionFits:
-                captionRect.left >= -1 &&
-                captionRect.right <= innerWidth + 1,
+                captionRect.left >= -1 && captionRect.right <= innerWidth + 1,
               overflow: Math.max(
                 0,
                 document.documentElement.scrollWidth - innerWidth

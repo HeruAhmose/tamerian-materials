@@ -35,16 +35,6 @@ jobs:
           cache: pnpm
       - name: Install locked graph
         run: pnpm install --frozen-lockfile
-      - name: Report formatting differences before validation
-        shell: bash
-        run: |
-          set -euo pipefail
-          for file in client/src/components/MatterFilm.tsx scripts/audit-experience-runtime.mjs; do
-            formatted="$(mktemp)"
-            pnpm exec prettier "$file" > "$formatted"
-            diff -u "$file" "$formatted" || test "$?" -eq 1
-            rm -f "$formatted"
-          done
       - name: Validate source and build
         run: |
           pnpm audit --audit-level=high
