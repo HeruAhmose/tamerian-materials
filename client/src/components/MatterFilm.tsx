@@ -55,7 +55,7 @@ export default function MatterFilm() {
     <div className="relative z-10 bg-[#080e12]" data-matter-film>
       <section
         id="hero"
-        className="relative isolate grid min-h-[90svh] items-center gap-8 px-[5vw] pb-16 pt-32 lg:grid-cols-[0.85fr_1.15fr] lg:pt-24"
+        className="relative isolate grid items-center gap-6 px-[5vw] pb-12 pt-20 lg:min-h-[90svh] lg:grid-cols-[0.85fr_1.15fr] lg:gap-8 lg:pb-16 lg:pt-24"
       >
         <div className="relative z-10 min-w-0">
           <p className="mb-5 font-mono text-xs tracking-[0.18em] text-[#c5b078]">
@@ -64,12 +64,12 @@ export default function MatterFilm() {
           <p className="mb-4 font-mono text-xs text-[#82d9cd]">
             Patent Pending · U.S. App. No. 63/934,269
           </p>
-          <h1 className="mb-6 font-serif text-5xl leading-[1.02] text-[#f0e8d8] md:text-6xl xl:text-7xl">
+          <h1 className="mb-6 font-serif text-4xl leading-[1.02] text-[#f0e8d8] md:text-6xl xl:text-7xl">
             Where Carbon
             <br />
             Meets <em className="text-[#8bddd0]">Crystal</em>
           </h1>
-          <p className="mb-8 max-w-xl text-lg leading-relaxed text-[#d2d8d4]">
+          <p className="mb-8 max-w-xl text-base leading-relaxed text-[#d2d8d4] md:text-lg">
             Bio-derived multifunctional composites for self-powered sensing — a
             patent-pending research direction combining hemp-derived carbon with
             functional crystalline phases. Integrated performance remains to be
@@ -91,7 +91,10 @@ export default function MatterFilm() {
             </a>
           </div>
         </div>
-        <figure className="min-w-0" data-matter-chapter={origin.id}>
+        <figure
+          className="order-first min-w-0 lg:order-none"
+          data-matter-chapter={origin.id}
+        >
           <img
             src={artRoot + origin.file}
             alt={origin.alt}
@@ -124,7 +127,11 @@ export default function MatterFilm() {
         <article
           key={chapter.id}
           id={chapter.id}
-          className="grid scroll-mt-24 items-center gap-8 border-b border-[#34494a] px-[5vw] py-16 lg:grid-cols-[1.3fr_0.7fr] lg:py-24"
+          className={
+            index % 2
+              ? "grid scroll-mt-24 items-center gap-8 border-b border-[#34494a] px-[5vw] py-16 lg:grid-cols-[0.7fr_1.3fr] lg:py-24"
+              : "grid scroll-mt-24 items-center gap-8 border-b border-[#34494a] px-[5vw] py-16 lg:grid-cols-[1.3fr_0.7fr] lg:py-24"
+          }
           data-matter-chapter={chapter.id}
         >
           <figure className={index % 2 ? "min-w-0 lg:order-2" : "min-w-0"}>

@@ -161,12 +161,37 @@ try {
             );
             if (!figure) return null;
             const image = figure.querySelector("img");
-            image.scrollIntoView({ block: "center", behavior: "instant" });
+            if (id === "origin") {
+              window.scrollTo({ top: 0, behavior: "instant" });
+            } else {
+              image.scrollIntoView({ block: "center", behavior: "instant" });
+            }
             await image.decode();
             const rect = image.getBoundingClientRect();
             const caption = figure.querySelector("figcaption");
             const captionRect = caption.getBoundingClientRect();
+            const research = document.querySelector("[data-matter-research]");
+            const fixed = [
+              ...document.querySelectorAll(
+                ".trai-v5-launcher,[data-tamerian-sound]"
+              ),
+            ];
+            const overlaps = fixed.some(node => {
+              const box = node.getBoundingClientRect();
+              return (
+                box.left < captionRect.right &&
+                box.right > captionRect.left &&
+                box.top < captionRect.bottom &&
+                box.bottom > captionRect.top
+              );
+            });
             return {
+              imageWidth: rect.width,
+              captionVisible:
+                captionRect.top >= 0 && captionRect.bottom <= innerHeight,
+              captionObscured: overlaps,
+              researchInFlow:
+                !!research && getComputedStyle(research).position === "relative",
               source: new URL(image.src).pathname,
               width: image.naturalWidth,
               height: image.naturalHeight,
@@ -195,6 +220,12 @@ try {
         state.height !== 2160 ||
         !state.fits ||
         !state.captionFits ||
+        !state.captionVisible ||
+        state.captionObscured ||
+        !state.researchInFlow ||
+        (viewport === "desktop" &&
+          id !== "origin" &&
+          state.imageWidth < width * 0.5) ||
         !/Concept illustration|Speculative environment/.test(state.caption) ||
         state.overflow > 1 ||
         state.viewWidth !== width ||
@@ -384,8 +415,22 @@ try {
     maxTouchPoints: 5,
   });
   const cinematicMobile = await verifyFilm("mobile", 390, 844);
+  const navigation = await cdp.eval(`(() => ({
+    chapterLinks: [...document.querySelectorAll('nav[aria-label="Architecture of Matter chapters"] a')].map(a => a.getAttribute("href")),
+    destinations: ["hero", "transformation", "function", "application"].every(id => !!document.getElementById(id)),
+    researchInFlow: getComputedStyle(document.querySelector("[data-matter-research]")).position === "relative",
+  }))()`);
+  if (
+    navigation.chapterLinks.join(",") !==
+      "#hero,#transformation,#function,#application" ||
+    !navigation.destinations ||
+    !navigation.researchInFlow
+  ) {
+    throw new Error("Cinematic navigation contract: " + JSON.stringify(navigation));
+  }
 
   const report = {
+    navigation,
     cinematicDesktop,
     cinematicMobile,
     intro: { ...introProbe, rafAfter: introRafAfter },

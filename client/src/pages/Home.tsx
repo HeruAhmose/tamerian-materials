@@ -2187,10 +2187,9 @@ export default function Home() {
       <SectionIndicator />
       <ScrollToTop />
       <SoundToggle />
-      <ResearchProgress enabled={introComplete} />
-
       {/* Content */}
       <MatterFilm />
+      <ResearchProgress enabled={introComplete} />
       <PatentBar />
       <StatsRow />
       <TechSection onCardClick={i => setModalCard(i)} />
