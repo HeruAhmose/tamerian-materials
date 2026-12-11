@@ -67,6 +67,16 @@ jobs:
         run: |
           node scripts/audit-experience-runtime.mjs
           cat tamerian-experience-audit.json
+      - name: Retain cinematic visual evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: tamerian-matter-cinematic-evidence
+          path: |
+            matter-*.png
+            tamerian-experience-audit.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Stop browser laboratory
         if: always()
         shell: bash

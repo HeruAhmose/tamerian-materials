@@ -7,15 +7,9 @@
  * ═══════════════════════════════════════════════════════════════
  */
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useSound } from "@/contexts/SoundContext";
-import { soundEngine } from "@/lib/soundEngine";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  AnimatePresence,
-} from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CinematicIntro from "@/components/CinematicIntro";
@@ -30,7 +24,7 @@ import GlowDivider from "@/components/GlowDivider";
 import ScrollToTop from "@/components/ScrollToTop";
 import SoundToggle from "@/components/SoundToggle";
 import TiltCard from "@/components/TiltCard";
-import TextReveal from "@/components/TextReveal";
+import MatterFilm from "@/components/MatterFilm";
 import FloatingElements from "@/components/FloatingElements";
 import TypewriterText from "@/components/TypewriterText";
 import AnimatedCounter from "@/components/AnimatedCounter";
@@ -70,211 +64,6 @@ function StaggerReveal({
     >
       {children}
     </motion.div>
-  );
-}
-
-// ─── Hero Section ───
-function HeroSection() {
-  const heroRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], [0, 250]);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
-  const textY = useTransform(scrollYProgress, [0, 1], [0, -80]);
-
-  return (
-    <section
-      id="hero"
-      ref={heroRef}
-      className="relative min-h-screen flex flex-col justify-center overflow-hidden"
-    >
-      {/* Parallax background image */}
-      <motion.div className="absolute inset-0 z-0" style={{ y, scale }}>
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${IMAGES.hero})`, opacity: 0.38 }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(3,3,8,0.3) 0%, rgba(3,3,8,0.6) 40%, rgba(3,3,8,0.95) 100%)",
-          }}
-        />
-      </motion.div>
-
-      {/* Floating ambient hexagons */}
-      <FloatingElements count={5} color="#45e8d8" type="hex" />
-      <FloatingElements count={2} color="#a485ff" type="ring" />
-
-      <motion.div
-        className="relative z-10 px-[5vw] md:px-[7vw] max-w-[900px]"
-        style={{ opacity, y: textY }}
-      >
-        {/* Eyebrow */}
-        <motion.div
-          className="flex items-center gap-2.5 mb-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.15 }}
-        >
-          <span
-            className="w-2 h-2 rounded-full inline-block animate-pulse"
-            style={{ background: "#45e8d8", boxShadow: "0 0 14px #45e8d8" }}
-          />
-          <span
-            className="text-[0.72rem] font-semibold tracking-[0.2em] uppercase"
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              color: "#45e8d8",
-            }}
-          >
-            Patent Pending · U.S. App. No. 63/934,269
-          </span>
-        </motion.div>
-
-        {/* Title with character reveal */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.01, delay: 0.2 }}
-        >
-          <h1
-            className="text-5xl md:text-6xl lg:text-[5.5rem] font-bold leading-[1.06] mb-6"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
-            <TextReveal
-              text="Where Carbon"
-              style={{ color: "var(--qg)" }}
-              delay={0.25}
-              stagger={0.03}
-              force
-            />
-            <br />
-            <TextReveal
-              text="Meets "
-              style={{ color: "var(--qg)" }}
-              delay={0.45}
-              stagger={0.03}
-              force
-            />
-            <TextReveal
-              text="Crystal"
-              delay={0.65}
-              stagger={0.04}
-              force
-              style={{ fontStyle: "italic" }}
-              charStyle={{
-                background:
-                  "linear-gradient(135deg, #45e8d8, #a485ff, #ff7eb6)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            />
-          </h1>
-        </motion.div>
-
-        {/* Subtitle */}
-        <motion.p
-          className="text-lg md:text-xl leading-[1.9] max-w-[640px] mb-8"
-          style={{ color: "var(--t2)" }}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.85 }}
-        >
-          Bio-derived multifunctional composites for self-powered sensing — a
-          patent-pending research direction combining hemp-derived carbon with
-          functional crystalline phases. Integrated performance remains to be
-          experimentally validated.
-        </motion.p>
-
-        {/* Buttons */}
-        <motion.div
-          className="flex gap-4 flex-wrap"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 1.05 }}
-        >
-          <motion.a
-            href="#tech"
-            onClick={e => {
-              e.preventDefault();
-              document
-                .querySelector("#tech")
-                ?.scrollIntoView({ behavior: "smooth" });
-            }}
-            className="inline-flex items-center gap-2 text-sm font-bold tracking-[0.08em] uppercase px-8 py-4 relative overflow-hidden group"
-            style={{
-              background: "linear-gradient(135deg, #45e8d8, #28c8b8)",
-              color: "var(--void)",
-              boxShadow: "0 4px 20px rgba(69,232,216,0.3)",
-            }}
-            whileHover={{
-              y: -3,
-              boxShadow: "0 12px 40px rgba(69,232,216,0.5)",
-            }}
-            whileTap={{ scale: 0.97 }}
-            onMouseEnter={() => {
-              try {
-                soundEngine.play("hover");
-              } catch {}
-            }}
-          >
-            <span className="relative z-10">Explore the Science ↓</span>
-            <motion.span
-              className="absolute inset-0 bg-white/20"
-              initial={{ x: "-100%" }}
-              whileHover={{ x: "100%" }}
-              transition={{ duration: 0.6 }}
-            />
-          </motion.a>
-          <motion.a
-            href="#ip"
-            onClick={e => {
-              e.preventDefault();
-              document
-                .querySelector("#ip")
-                ?.scrollIntoView({ behavior: "smooth" });
-            }}
-            className="text-sm font-semibold tracking-[0.06em] uppercase py-4 relative group"
-            style={{ color: "var(--t2)" }}
-            whileHover={{ color: "#45e8d8" }}
-          >
-            View All 25 Claims →
-            <span className="absolute bottom-3 left-0 w-0 h-[1px] bg-[#45e8d8] group-hover:w-full transition-all duration-400" />
-          </motion.a>
-        </motion.div>
-      </motion.div>
-
-      {/* Scroll indicator */}
-      <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 1 }}
-      >
-        <span
-          className="text-[0.6rem] tracking-[0.2em] uppercase"
-          style={{
-            fontFamily: "'JetBrains Mono', monospace",
-            color: "var(--t3)",
-          }}
-        >
-          Scroll to Explore
-        </span>
-        <motion.div
-          className="w-[1px] h-10"
-          style={{
-            background: "linear-gradient(to bottom, #45e8d8, transparent)",
-          }}
-          animate={{ scaleY: [1, 0.3, 1], opacity: [0.8, 0.2, 0.8] }}
-          transition={{ duration: 2, repeat: Infinity }}
-        />
-      </motion.div>
-    </section>
   );
 }
 
@@ -2398,10 +2187,9 @@ export default function Home() {
       <SectionIndicator />
       <ScrollToTop />
       <SoundToggle />
-      <ResearchProgress enabled={introComplete} />
-
       {/* Content */}
-      <HeroSection />
+      <MatterFilm />
+      <ResearchProgress enabled={introComplete} />
       <PatentBar />
       <StatsRow />
       <TechSection onCardClick={i => setModalCard(i)} />

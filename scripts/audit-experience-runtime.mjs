@@ -118,6 +118,12 @@ try {
     })();`,
   });
 
+  await cdp.send("Emulation.setDeviceMetricsOverride", {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
   await cdp.send("Page.navigate", { url: BASE });
   await sleep(650);
   const introProbe = await cdp.eval(`(() => ({
@@ -142,6 +148,145 @@ try {
     `sessionStorage.setItem('tamerian-intro-complete-v1','true'); location.reload(); true`
   );
   await sleep(1400);
+
+  async function verifyFilm(viewport, width, height) {
+    const ids = ["origin", "transformation", "function", "application"];
+    const captures = [];
+    for (const id of ids) {
+      const state = await cdp.eval(
+        "(" +
+          (async id => {
+            const figure = document.querySelector(
+              '[data-matter-chapter="' + id + '"]'
+            );
+            if (!figure) return null;
+            const image = figure.querySelector("img");
+            if (id === "origin") {
+              window.scrollTo({ top: 0, behavior: "instant" });
+            } else {
+              image.scrollIntoView({ block: "center", behavior: "instant" });
+            }
+            await image.decode();
+            const rect = image.getBoundingClientRect();
+            const caption = figure.querySelector("figcaption");
+            const captionRect = caption.getBoundingClientRect();
+            const research = document.querySelector("[data-matter-research]");
+            const position = research
+              ? getComputedStyle(research).position
+              : "";
+            const fixed = [
+              ...document.querySelectorAll(
+                ".trai-v5-launcher,[data-tamerian-sound]"
+              ),
+            ];
+            const overlaps = fixed.some(node => {
+              const box = node.getBoundingClientRect();
+              return (
+                box.left < captionRect.right &&
+                box.right > captionRect.left &&
+                box.top < captionRect.bottom &&
+                box.bottom > captionRect.top
+              );
+            });
+            return {
+              imageWidth: rect.width,
+              captionVisible:
+                captionRect.top >= 0 && captionRect.bottom <= innerHeight,
+              captionObscured: overlaps,
+              researchInFlow: position === "relative",
+              source: new URL(image.src).pathname,
+              width: image.naturalWidth,
+              height: image.naturalHeight,
+              fits: rect.left >= -1 && rect.right <= innerWidth + 1,
+              caption: caption.innerText,
+              captionFits:
+                captionRect.left >= -1 && captionRect.right <= innerWidth + 1,
+              overflow: Math.max(
+                0,
+                document.documentElement.scrollWidth - innerWidth
+              ),
+              viewWidth: innerWidth,
+              viewHeight: innerHeight,
+            };
+          }).toString() +
+          ")(" +
+          JSON.stringify(id) +
+          ")"
+      );
+      const expectedFile =
+        String(ids.indexOf(id) + 1).padStart(2, "0") + "-" + id + ".svg";
+      if (
+        !state ||
+        !state.source.endsWith("/cinematic/" + expectedFile) ||
+        state.width !== 3840 ||
+        state.height !== 2160 ||
+        !state.fits ||
+        !state.captionFits ||
+        !state.captionVisible ||
+        state.captionObscured ||
+        !state.researchInFlow ||
+        (viewport === "desktop" &&
+          id !== "origin" &&
+          state.imageWidth < width * 0.5) ||
+        !/Concept illustration|Speculative environment/.test(state.caption) ||
+        state.overflow > 1 ||
+        state.viewWidth !== width ||
+        state.viewHeight !== height
+      ) {
+        throw new Error("Cinematic chapter contract: " + JSON.stringify(state));
+      }
+      await sleep(250);
+      const screenshot = await cdp.send("Page.captureScreenshot", {
+        format: "png",
+        fromSurface: true,
+        captureBeyondViewport: false,
+      });
+      const png = Buffer.from(screenshot.data, "base64");
+      if (
+        png.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
+        png.readUInt32BE(16) !== width ||
+        png.readUInt32BE(20) !== height
+      ) {
+        throw new Error("Unexpected cinematic screenshot dimensions");
+      }
+      await fs.writeFile("matter-" + viewport + "-" + id + ".png", png);
+      if (viewport === "desktop") {
+        const raster = await cdp.eval(
+          "(" +
+            (async source => {
+              const image = new Image();
+              image.src = source;
+              await image.decode();
+              const canvas = document.createElement("canvas");
+              canvas.width = 3840;
+              canvas.height = 2160;
+              canvas.getContext("2d").drawImage(image, 0, 0, 3840, 2160);
+              return canvas.toDataURL("image/png").split(",")[1];
+            }).toString() +
+            ")(" +
+            JSON.stringify(state.source) +
+            ")"
+        );
+        const master = Buffer.from(raster, "base64");
+        if (
+          master.length < 10000 ||
+          master.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
+          master.readUInt32BE(16) !== 3840 ||
+          master.readUInt32BE(20) !== 2160
+        ) {
+          throw new Error("Invalid UHD artwork raster");
+        }
+        await fs.writeFile("matter-4k-" + id + ".png", master);
+      }
+      captures.push({ id, ...state });
+    }
+    await cdp.eval("window.scrollTo({top:0,behavior:'instant'}); true");
+    await sleep(250);
+    console.log("TAMERIAN_FILM_" + viewport.toUpperCase() + "=PASS");
+    return captures;
+  }
+
+  const cinematicDesktop = await verifyFilm("desktop", 1440, 1000);
 
   const initial = await cdp.eval(`(() => {
     const button = document.querySelector('[data-tamerian-sound]');
@@ -261,7 +406,37 @@ try {
     throw new Error(`reduced-motion failed: ${JSON.stringify(reduced)}`);
   }
 
+  await cdp.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await cdp.send("Emulation.setTouchEmulationEnabled", {
+    enabled: true,
+    maxTouchPoints: 5,
+  });
+  const cinematicMobile = await verifyFilm("mobile", 390, 844);
+  const navigation = await cdp.eval(`(() => ({
+    chapterLinks: [...document.querySelectorAll('nav[aria-label="Architecture of Matter chapters"] a')].map(a => a.getAttribute("href")),
+    destinations: ["hero", "transformation", "function", "application"].every(id => !!document.getElementById(id)),
+    researchInFlow: getComputedStyle(document.querySelector("[data-matter-research]")).position === "relative",
+  }))()`);
+  if (
+    navigation.chapterLinks.join(",") !==
+      "#hero,#transformation,#function,#application" ||
+    !navigation.destinations ||
+    !navigation.researchInFlow
+  ) {
+    throw new Error(
+      "Cinematic navigation contract: " + JSON.stringify(navigation)
+    );
+  }
+
   const report = {
+    navigation,
+    cinematicDesktop,
+    cinematicMobile,
     intro: { ...introProbe, rafAfter: introRafAfter },
     initial,
     enabled,

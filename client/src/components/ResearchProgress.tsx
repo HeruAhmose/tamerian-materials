@@ -137,7 +137,11 @@ export default function ResearchProgress({ enabled }: { enabled: boolean }) {
   };
 
   return (
-    <div className="fixed z-50 left-4 right-4 bottom-20 sm:left-20 sm:right-auto sm:bottom-6 sm:w-[340px] pointer-events-none">
+    <div
+      id="research-progress"
+      data-matter-research
+      className="relative z-10 mx-[5vw] my-8 max-w-[640px] scroll-mt-24"
+    >
       <AnimatePresence mode="wait">
         {open ? (
           <motion.aside
@@ -304,7 +308,7 @@ export default function ResearchProgress({ enabled }: { enabled: boolean }) {
             key="research-pill"
             type="button"
             onClick={() => setOpen(true)}
-            className="pointer-events-auto w-full sm:w-auto min-w-[240px] px-4 py-3 flex items-center gap-3"
+            className="pointer-events-auto flex w-full items-center gap-3 px-4 py-3"
             style={{
               background: "rgba(7,8,14,0.9)",
               border: "1px solid rgba(69,232,216,0.2)",
@@ -316,6 +320,7 @@ export default function ResearchProgress({ enabled }: { enabled: boolean }) {
             exit={{ opacity: 0, y: 8 }}
             whileHover={{ y: -2, borderColor: "rgba(69,232,216,0.45)" }}
             aria-label="Open Tamerian research progress"
+            aria-expanded={false}
           >
             <span
               className="w-8 h-8 rounded-full flex items-center justify-center text-[0.62rem] font-bold"

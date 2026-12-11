@@ -11,6 +11,7 @@ const sourceFiles = [
   "client/src/components/TechModal.tsx",
   "client/src/lib/data.ts",
   "client/src/pages/Home.tsx",
+  "client/src/components/MatterFilm.tsx",
   "client/public/trai-organism-v5.json",
   "README.md",
 ];
@@ -88,6 +89,33 @@ for (const asset of assets) {
     );
   }
 }
+
+const filmAssets = [
+  "01-origin.svg",
+  "02-transformation.svg",
+  "03-function.svg",
+  "04-application.svg",
+];
+let filmBytes = 0;
+for (const name of filmAssets) {
+  const relativePath = `images/tamerian/cinematic/${name}`;
+  const art = read(`client/public/${relativePath}`);
+  filmBytes += Buffer.byteLength(art, "utf8");
+  if (
+    !art.includes('width="3840" height="2160" viewBox="0 0 1920 1080"') ||
+    !art.includes("Original conceptual illustration, not measured data.") ||
+    /<script\b|<foreignObject\b|\bhref\s*=/i.test(art)
+  ) {
+    throw new Error(`Cinematic artwork contract failed: ${name}`);
+  }
+  if (withDist && read(`dist/public/${relativePath}`) !== art) {
+    throw new Error(`Built cinematic artwork differs: ${name}`);
+  }
+}
+if (filmBytes > 256 * 1024) {
+  throw new Error(`Cinematic artwork budget exceeded: ${filmBytes}`);
+}
+console.log(`TAMERIAN_CINEMATIC_ASSETS=PASS (${filmBytes} bytes)`);
 
 const organism = JSON.parse(read("client/public/trai-organism-v5.json"));
 const califia = organism.worlds.find(world => world.id === "califia");
