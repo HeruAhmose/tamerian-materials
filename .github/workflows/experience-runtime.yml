@@ -3,13 +3,6 @@ name: Experience runtime
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "README.md"
-      - "client/**"
-      - "scripts/audit-experience-runtime.mjs"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - ".github/workflows/experience-runtime.yml"
   push:
     branches: [main]
     paths:
@@ -18,6 +11,7 @@ on:
       - "package.json"
       - "pnpm-lock.yaml"
       - ".github/workflows/experience-runtime.yml"
+      - ".github/workflows/dependency-audit.yml"
 
 permissions:
   contents: read
