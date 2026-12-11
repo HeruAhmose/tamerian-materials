@@ -1,0 +1,166 @@
+import { useSound } from "@/contexts/SoundContext";
+
+const artRoot = "/images/tamerian/cinematic/";
+
+const chapters = [
+  {
+    id: "origin",
+    file: "01-origin.svg",
+    label: "01 / Origin",
+    title: "Where Carbon Meets Crystal",
+    alt: "Hemp-inspired fibers and an imagined cellular cross-section",
+    caption: "Concept illustration · Not a micrograph or measured data.",
+  },
+  {
+    id: "transformation",
+    file: "02-transformation.svg",
+    label: "02 / Transformation",
+    title: "From fiber to architecture",
+    alt: "Faceted crystalline forms above a stylized carbon matrix",
+    caption: "Concept illustration · Not an observed composite microstructure.",
+    copy: "The application proposes a hemp-derived carbon matrix and functional crystalline phases. The illustrated architecture is a design interpretation, not microscopy or a prediction of its actual structure.",
+    href: "#comp",
+    action: "Explore the material architecture",
+  },
+  {
+    id: "function",
+    file: "03-function.svg",
+    label: "03 / Function",
+    title: "A material with a purpose",
+    alt: "Exploded conceptual composite panel with signal paths",
+    caption: "Concept illustration · Not measured output or a validated device.",
+    copy: "The research investigates energy harvesting and sensing within a composite system. The proposed inputs, conversion mechanisms and readout require controlled experiments and a measured energy budget.",
+    href: "#energy",
+    action: "Explore the proposed mechanisms",
+  },
+  {
+    id: "application",
+    file: "04-application.svg",
+    label: "04 / Application",
+    title: "From material to environment",
+    alt: "Imagined Nu Ta Meri skyline, bridge and sensing locations",
+    caption: "Speculative environment · Not a deployed city or sensor network.",
+    copy: "Nu Ta Meri is an envisioned future environment. Floor tiles, wearables and infrastructure monitoring are proposed use cases; field readiness depends on material, device and deployment validation.",
+    href: "#apps",
+    action: "Explore the application hypotheses",
+  },
+] as const;
+
+export default function MatterFilm() {
+  const { play } = useSound();
+  const origin = chapters[0];
+
+  return (
+    <div className="relative z-10 bg-[#080e12]" data-matter-film>
+      <section
+        id="hero"
+        className="relative isolate grid min-h-[90svh] items-center gap-8 px-[5vw] pb-16 pt-32 lg:grid-cols-[0.85fr_1.15fr] lg:pt-24"
+      >
+        <div className="relative z-10 min-w-0">
+          <p className="mb-5 font-mono text-xs tracking-[0.18em] text-[#c5b078]">
+            THE ARCHITECTURE OF MATTER / {origin.label}
+          </p>
+          <p className="mb-4 font-mono text-xs text-[#82d9cd]">
+            Patent Pending · U.S. App. No. 63/934,269
+          </p>
+          <h1 className="mb-6 font-serif text-5xl leading-[1.02] text-[#f0e8d8] md:text-6xl xl:text-7xl">
+            Where Carbon
+            <br />
+            Meets <em className="text-[#8bddd0]">Crystal</em>
+          </h1>
+          <p className="mb-8 max-w-xl text-lg leading-relaxed text-[#d2d8d4]">
+            Bio-derived multifunctional composites for self-powered sensing — a
+            patent-pending research direction combining hemp-derived carbon with
+            functional crystalline phases. Integrated performance remains to be
+            experimentally validated.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href="#tech"
+              onMouseEnter={() => play("hover")}
+              className="inline-flex min-h-11 items-center border border-[#82d9cd] bg-[#82d9cd] px-5 py-3 font-mono text-xs font-bold text-[#081316] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              Explore the Science ↓
+            </a>
+            <a
+              href="#ip"
+              className="inline-flex min-h-11 items-center border border-[#94aaa4] px-5 py-3 font-mono text-xs text-[#f0e8d8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              View All 25 Claims →
+            </a>
+          </div>
+        </div>
+        <figure className="min-w-0" data-matter-chapter={origin.id}>
+          <img
+            src={artRoot + origin.file}
+            alt={origin.alt}
+            width={3840}
+            height={2160}
+            fetchPriority="high"
+            decoding="async"
+            className="block h-auto w-full border border-[#c5b078]/25"
+          />
+          <figcaption className="border-l border-[#c5b078] bg-[#101b1e] px-4 py-3 text-sm leading-relaxed text-[#d9dfd8]">
+            {origin.caption}
+          </figcaption>
+        </figure>
+      </section>
+      <nav
+        aria-label="Architecture of Matter chapters"
+        className="grid grid-cols-2 gap-px border-y border-[#4c6666] bg-[#4c6666] md:grid-cols-4"
+      >
+        {chapters.map(chapter => (
+          <a
+            key={chapter.id}
+            href={chapter.id === "origin" ? "#hero" : "#" + chapter.id}
+            className="flex min-h-14 items-center bg-[#101b1e] px-4 py-3 font-mono text-xs text-[#f0e8d8] hover:bg-[#223d40] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#82d9cd]"
+          >
+            {chapter.label}
+          </a>
+        ))}
+      </nav>
+      {chapters.slice(1).map((chapter, index) => (
+        <article
+          key={chapter.id}
+          id={chapter.id}
+          className="grid scroll-mt-24 items-center gap-8 border-b border-[#34494a] px-[5vw] py-16 lg:grid-cols-[1.3fr_0.7fr] lg:py-24"
+          data-matter-chapter={chapter.id}
+        >
+          <figure className={index % 2 ? "min-w-0 lg:order-2" : "min-w-0"}>
+            <img
+              src={artRoot + chapter.file}
+              alt={chapter.alt}
+              width={3840}
+              height={2160}
+              loading="lazy"
+              decoding="async"
+              className="block h-auto w-full border border-[#82d9cd]/20"
+            />
+            <figcaption className="border-l border-[#c5b078] bg-[#101b1e] px-4 py-3 text-sm leading-relaxed text-[#d9dfd8]">
+              {chapter.caption}
+            </figcaption>
+          </figure>
+          <div className="min-w-0">
+            <p className="mb-4 font-mono text-xs uppercase tracking-[0.18em] text-[#c5b078]">
+              {chapter.label}
+            </p>
+            <h2 className="mb-5 font-serif text-3xl leading-tight text-[#f0e8d8] md:text-5xl">
+              {chapter.title}
+            </h2>
+            <p className="mb-6 max-w-xl text-base leading-relaxed text-[#d2d8d4]">
+              {"copy" in chapter ? chapter.copy : ""}
+            </p>
+            {"href" in chapter && (
+              <a
+                href={chapter.href}
+                className="inline-flex min-h-11 items-center border-b border-[#82d9cd] py-2 text-sm text-[#82d9cd] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                {chapter.action} →
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
