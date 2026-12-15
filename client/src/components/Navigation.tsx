@@ -175,7 +175,9 @@ export default function Navigation({ visible }: { visible: boolean }) {
             <motion.span
               className="block w-6 h-[2px]"
               style={{ background: "#f0e8d8" }}
-              animate={mobileOpen ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }}
+              animate={
+                mobileOpen ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }
+              }
             />
           </button>
         </div>
