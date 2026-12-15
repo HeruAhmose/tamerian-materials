@@ -22,7 +22,6 @@ import MagneticCursor from "@/components/MagneticCursor";
 import SectionIndicator from "@/components/SectionIndicator";
 import GlowDivider from "@/components/GlowDivider";
 import ScrollToTop from "@/components/ScrollToTop";
-import SoundToggle from "@/components/SoundToggle";
 import TiltCard from "@/components/TiltCard";
 import MatterFilm from "@/components/MatterFilm";
 import FloatingElements from "@/components/FloatingElements";
@@ -2186,7 +2185,6 @@ export default function Home() {
       <Navigation visible={introComplete} />
       <SectionIndicator />
       <ScrollToTop />
-      <SoundToggle />
       {/* Content */}
       <MatterFilm />
       <ResearchProgress enabled={introComplete} />

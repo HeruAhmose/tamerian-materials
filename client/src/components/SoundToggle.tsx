@@ -1,5 +1,5 @@
 /*
- * Sound Toggle — Floating mute/unmute button with waveform animation
+ * Sound Toggle — Navigation mute/unmute button with waveform animation
  */
 import { motion, AnimatePresence } from "framer-motion";
 import { useSound } from "@/contexts/SoundContext";
@@ -9,7 +9,8 @@ export default function SoundToggle() {
 
   return (
     <motion.button
-      className="fixed bottom-6 left-6 z-50 w-10 h-10 flex items-center justify-center group"
+      type="button"
+      className="group flex h-11 w-11 shrink-0 items-center justify-center"
       style={{
         background: "rgba(10,10,18,0.8)",
         backdropFilter: "blur(12px)",
