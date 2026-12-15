@@ -5,11 +5,12 @@ const artRoot = "/images/tamerian/cinematic/";
 const chapters = [
   {
     id: "origin",
-    file: "01-origin.svg",
+    file: "01-origin-concept-r19.webp",
     label: "01 / Origin",
     title: "Where Carbon Meets Crystal",
-    alt: "Hemp-inspired fibers and an imagined cellular cross-section",
-    caption: "Concept illustration · Not a micrograph or measured data.",
+    alt: "Imagined golden bast fibers, dark carbon strands and quartz facets",
+    caption:
+      "Concept illustration · AI-generated, not microscopy or measured data.",
   },
   {
     id: "transformation",
@@ -98,8 +99,8 @@ export default function MatterFilm() {
           <img
             src={artRoot + origin.file}
             alt={origin.alt}
-            width={3840}
-            height={2160}
+            width={1672}
+            height={941}
             fetchPriority="high"
             decoding="async"
             className="block h-auto w-full border border-[#c5b078]/25"
