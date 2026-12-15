@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSound } from "@/contexts/SoundContext";
+import SoundToggle from "@/components/SoundToggle";
 
 const NAV_LINKS = [
   { href: "#tech", label: "Technology", id: "tech" },
@@ -47,6 +48,7 @@ export default function Navigation({ visible }: { visible: boolean }) {
   return (
     <>
       <motion.nav
+        data-tamerian-navigation="true"
         className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between transition-all duration-400"
         style={{
           padding: scrolled ? "0.8rem 4vw" : "1.2rem 4vw",
@@ -96,7 +98,7 @@ export default function Navigation({ visible }: { visible: boolean }) {
         </a>
 
         {/* Desktop links */}
-        <ul className="hidden md:flex gap-8 list-none">
+        <ul className="hidden lg:flex gap-4 xl:gap-8 list-none">
           {NAV_LINKS.map(link => (
             <li key={link.id}>
               <a
@@ -126,59 +128,66 @@ export default function Navigation({ visible }: { visible: boolean }) {
           ))}
         </ul>
 
-        {/* CTA */}
-        <a
-          href="#contact"
-          onClick={e => {
-            e.preventDefault();
-            scrollTo("#contact");
-          }}
-          onMouseEnter={() => play("hover")}
-          className="hidden md:block relative text-xs font-bold tracking-[0.1em] uppercase overflow-hidden group/btn"
-          style={{
-            padding: "0.65rem 1.5rem",
-            border: "1px solid #28a89c",
-            color: "#45e8d8",
-          }}
-        >
-          <span className="absolute inset-0 bg-[#45e8d8] origin-left scale-x-0 group-hover/btn:scale-x-100 transition-transform duration-400" />
-          <span className="relative z-10 group-hover/btn:text-[#030308] transition-colors duration-400">
-            Contact
-          </span>
-        </a>
+        <div className="flex shrink-0 items-center gap-2">
+          <SoundToggle />
+          {/* CTA */}
+          <a
+            href="#contact"
+            onClick={e => {
+              e.preventDefault();
+              scrollTo("#contact");
+            }}
+            onMouseEnter={() => play("hover")}
+            className="hidden lg:block relative text-xs font-bold tracking-[0.1em] uppercase overflow-hidden group/btn"
+            style={{
+              padding: "0.65rem 1.5rem",
+              border: "1px solid #28a89c",
+              color: "#45e8d8",
+            }}
+          >
+            <span className="absolute inset-0 bg-[#45e8d8] origin-left scale-x-0 group-hover/btn:scale-x-100 transition-transform duration-400" />
+            <span className="relative z-10 group-hover/btn:text-[#030308] transition-colors duration-400">
+              Contact
+            </span>
+          </a>
 
-        {/* Mobile toggle */}
-        <button
-          className="md:hidden flex flex-col gap-1.5 p-1 bg-transparent border-0"
-          onClick={() => {
-            setMobileOpen(!mobileOpen);
-            play("click");
-          }}
-          aria-label="Menu"
-        >
-          <motion.span
-            className="block w-6 h-[2px]"
-            style={{ background: "#f0e8d8" }}
-            animate={mobileOpen ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
-          />
-          <motion.span
-            className="block w-6 h-[2px]"
-            style={{ background: "#f0e8d8" }}
-            animate={mobileOpen ? { opacity: 0 } : { opacity: 1 }}
-          />
-          <motion.span
-            className="block w-6 h-[2px]"
-            style={{ background: "#f0e8d8" }}
-            animate={mobileOpen ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }}
-          />
-        </button>
+          {/* Mobile toggle */}
+          <button
+            className="lg:hidden flex min-h-11 min-w-11 flex-col items-center justify-center gap-1.5 bg-transparent border-0"
+            onClick={() => {
+              setMobileOpen(!mobileOpen);
+              play("click");
+            }}
+            type="button"
+            aria-label="Menu"
+            aria-expanded={mobileOpen}
+          >
+            <motion.span
+              className="block w-6 h-[2px]"
+              style={{ background: "#f0e8d8" }}
+              animate={mobileOpen ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
+            />
+            <motion.span
+              className="block w-6 h-[2px]"
+              style={{ background: "#f0e8d8" }}
+              animate={mobileOpen ? { opacity: 0 } : { opacity: 1 }}
+            />
+            <motion.span
+              className="block w-6 h-[2px]"
+              style={{ background: "#f0e8d8" }}
+              animate={
+                mobileOpen ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }
+              }
+            />
+          </button>
+        </div>
       </motion.nav>
 
       {/* Mobile menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-8"
+            className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-8 lg:hidden"
             style={{
               background: "rgba(3,3,8,0.97)",
               backdropFilter: "blur(20px)",

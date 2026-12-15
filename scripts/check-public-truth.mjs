@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 
 const root = process.cwd();
 const withDist = process.argv.includes("--dist");
@@ -116,6 +117,28 @@ if (filmBytes > 256 * 1024) {
   throw new Error(`Cinematic artwork budget exceeded: ${filmBytes}`);
 }
 console.log(`TAMERIAN_CINEMATIC_ASSETS=PASS (${filmBytes} bytes)`);
+
+const originPath = "images/tamerian/cinematic/01-origin-concept-r19.webp";
+const originAsset = readFileSync(join(root, "client/public", originPath));
+const originHash =
+  "beb9514057bc840a40fa2028ea27ee7977d9e06666f482a2c8e77116adbf08bd";
+if (
+  originAsset.length !== 441622 ||
+  originAsset.toString("ascii", 0, 4) !== "RIFF" ||
+  originAsset.toString("ascii", 8, 12) !== "WEBP" ||
+  createHash("sha256").update(originAsset).digest("hex") !== originHash ||
+  !normalizedSource.includes("01-origin-concept-r19.webp") ||
+  !normalizedSource.includes("AI-generated, not microscopy or measured data.")
+) {
+  throw new Error("Tamerian Origin raster provenance contract failed.");
+}
+if (
+  withDist &&
+  !readFileSync(join(root, "dist/public", originPath)).equals(originAsset)
+) {
+  throw new Error("Built Origin artwork differs from its source bytes.");
+}
+console.log("TAMERIAN_ORIGIN_RASTER=PASS");
 
 const organism = JSON.parse(read("client/public/trai-organism-v5.json"));
 const califia = organism.worlds.find(world => world.id === "califia");

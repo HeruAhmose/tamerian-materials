@@ -190,6 +190,7 @@ try {
             });
             return {
               imageWidth: rect.width,
+              imageHeight: rect.height,
               captionVisible:
                 captionRect.top >= 0 && captionRect.bottom <= innerHeight,
               captionObscured: overlaps,
@@ -214,12 +215,23 @@ try {
           ")"
       );
       const expectedFile =
-        String(ids.indexOf(id) + 1).padStart(2, "0") + "-" + id + ".svg";
+        id === "origin"
+          ? "01-origin-concept-r19.webp"
+          : String(ids.indexOf(id) + 1).padStart(2, "0") + "-" + id + ".svg";
+      const nativeWidth = id === "origin" ? 1672 : 3840;
+      const nativeHeight = id === "origin" ? 941 : 2160;
       if (
         !state ||
         !state.source.endsWith("/cinematic/" + expectedFile) ||
-        state.width !== 3840 ||
-        state.height !== 2160 ||
+        state.width !== nativeWidth ||
+        state.height !== nativeHeight ||
+        (id === "origin" &&
+          !state.caption.includes(
+            "AI-generated, not microscopy or measured data."
+          )) ||
+        Math.abs(
+          state.imageHeight - (state.imageWidth * nativeHeight) / nativeWidth
+        ) > 3 ||
         !state.fits ||
         !state.captionFits ||
         !state.captionVisible ||
@@ -258,9 +270,9 @@ try {
               image.src = source;
               await image.decode();
               const canvas = document.createElement("canvas");
-              canvas.width = 3840;
-              canvas.height = 2160;
-              canvas.getContext("2d").drawImage(image, 0, 0, 3840, 2160);
+              canvas.width = image.naturalWidth;
+              canvas.height = image.naturalHeight;
+              canvas.getContext("2d").drawImage(image, 0, 0);
               return canvas.toDataURL("image/png").split(",")[1];
             }).toString() +
             ")(" +
@@ -271,12 +283,17 @@ try {
         if (
           master.length < 10000 ||
           master.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
-          master.readUInt32BE(16) !== 3840 ||
-          master.readUInt32BE(20) !== 2160
+          master.readUInt32BE(16) !== nativeWidth ||
+          master.readUInt32BE(20) !== nativeHeight
         ) {
-          throw new Error("Invalid UHD artwork raster");
+          throw new Error("Invalid native-dimension artwork raster");
         }
-        await fs.writeFile("matter-4k-" + id + ".png", master);
+        await fs.writeFile(
+          id === "origin"
+            ? "matter-native-origin.png"
+            : "matter-4k-" + id + ".png",
+          master
+        );
       }
       captures.push({ id, ...state });
     }
@@ -292,6 +309,8 @@ try {
     const button = document.querySelector('[data-tamerian-sound]');
     return {
       state: button?.dataset.tamerianSound,
+      contained: !!button?.closest('[data-tamerian-navigation]') && getComputedStyle(button).position !== 'fixed',
+      controls: document.querySelectorAll('[data-tamerian-sound]').length,
       pressed: button?.getAttribute('aria-pressed'),
       label: button?.getAttribute('aria-label'),
       probe: window.__tmAudioProbe,
@@ -301,7 +320,9 @@ try {
   if (
     initial.state !== "off" ||
     initial.pressed !== "false" ||
-    initial.label !== "Enable sounds"
+    initial.label !== "Enable sounds" ||
+    !initial.contained ||
+    initial.controls !== 1
   ) {
     throw new Error(
       `sound control not explicitly off: ${JSON.stringify(initial)}`
@@ -417,6 +438,18 @@ try {
     maxTouchPoints: 5,
   });
   const cinematicMobile = await verifyFilm("mobile", 390, 844);
+  const mobileUtilities = await cdp.eval(`(() => {
+    const nav = document.querySelector("[data-tamerian-navigation]");
+    const sound = document.querySelector("[data-tamerian-sound]");
+    const rect = sound?.getBoundingClientRect();
+    const menu = nav?.querySelector('button[aria-label="Menu"]');
+    return { single: document.querySelectorAll("[data-tamerian-sound]").length === 1, contained: !!nav?.contains(sound) && getComputedStyle(sound).position !== "fixed", touchTarget: !!rect && rect.width >= 44 && rect.height >= 44, clear: !!rect && rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight && sound.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2)), menuVisible: !!menu?.getClientRects().length, soundOff: sound?.dataset.tamerianSound === "off" };
+  })()`);
+  if (!Object.values(mobileUtilities).every(Boolean)) {
+    throw new Error(
+      "Mobile navigation utility contract: " + JSON.stringify(mobileUtilities)
+    );
+  }
   const navigation = await cdp.eval(`(() => ({
     chapterLinks: [...document.querySelectorAll('nav[aria-label="Architecture of Matter chapters"] a')].map(a => a.getAttribute("href")),
     destinations: ["hero", "transformation", "function", "application"].every(id => !!document.getElementById(id)),
@@ -435,6 +468,7 @@ try {
 
   const report = {
     navigation,
+    mobileUtilities,
     cinematicDesktop,
     cinematicMobile,
     intro: { ...introProbe, rafAfter: introRafAfter },
