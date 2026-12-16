@@ -93,7 +93,7 @@ export default function MatterFilm() {
           </div>
         </div>
         <div className="lab-reference order-first min-w-0 lg:order-none">
-          <Photo name="optic" />
+          <Photo name="optic" study="tamerian" />
           <figure className="min-w-0" data-matter-chapter={origin.id}>
             <img
               src={artRoot + origin.file}
