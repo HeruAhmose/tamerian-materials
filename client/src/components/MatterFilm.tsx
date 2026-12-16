@@ -1,3 +1,4 @@
+import { Photo } from "@/components/Photo";
 import { useSound } from "@/contexts/SoundContext";
 
 const artRoot = "/images/tamerian/cinematic/";
@@ -91,23 +92,23 @@ export default function MatterFilm() {
             </a>
           </div>
         </div>
-        <figure
-          className="order-first min-w-0 lg:order-none"
-          data-matter-chapter={origin.id}
-        >
-          <img
-            src={artRoot + origin.file}
-            alt={origin.alt}
-            width={3840}
-            height={2160}
-            fetchPriority="high"
-            decoding="async"
-            className="block h-auto w-full border border-[#c5b078]/25"
-          />
-          <figcaption className="border-l border-[#c5b078] bg-[#101b1e] px-4 py-3 text-sm leading-relaxed text-[#d9dfd8]">
-            {origin.caption}
-          </figcaption>
-        </figure>
+        <div className="lab-reference order-first min-w-0 lg:order-none">
+          <Photo name="optic" />
+          <figure className="min-w-0" data-matter-chapter={origin.id}>
+            <img
+              src={artRoot + origin.file}
+              alt={origin.alt}
+              width={3840}
+              height={2160}
+              fetchPriority="high"
+              decoding="async"
+              className="block h-auto w-full border border-[#c5b078]/25"
+            />
+            <figcaption className="border-l border-[#c5b078] bg-[#101b1e] px-4 py-3 text-sm leading-relaxed text-[#d9dfd8]">
+              {origin.caption}
+            </figcaption>
+          </figure>
+        </div>
       </section>
       <nav
         aria-label="Architecture of Matter chapters"
@@ -152,6 +153,12 @@ export default function MatterFilm() {
             <p className="mb-4 font-mono text-xs uppercase tracking-[0.18em] text-[#c5b078]">
               {chapter.label}
             </p>
+            <Photo
+              name={
+                index === 0 ? "quartz" : index === 1 ? "milling" : "charlotte"
+              }
+              lazy
+            />
             <h2 className="mb-5 font-serif text-3xl leading-tight text-[#f0e8d8] md:text-5xl">
               {chapter.title}
             </h2>

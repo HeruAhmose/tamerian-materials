@@ -122,7 +122,9 @@ export default function CinematicIntro({
   onComplete: () => void;
 }) {
   const [phase, setPhase] = useState(0);
-  const [show, setShow] = useState(true);
+  const [show, setShow] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
   const onCompleteRef = useRef(onComplete);
   const skipButtonRef = useRef<HTMLButtonElement>(null);
   const continueButtonRef = useRef<HTMLButtonElement>(null);
@@ -159,7 +161,10 @@ export default function CinematicIntro({
   }, [completeIntro, phase]);
 
   useEffect(() => {
-    if (shouldReduceMotion) {
+    if (
+      shouldReduceMotion ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       setShow(false);
       onCompleteRef.current();
       return;
