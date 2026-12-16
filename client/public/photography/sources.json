@@ -1,0 +1,106 @@
+{
+  "optic": {
+    "subject": "Microscope objective lenses",
+    "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_the_objective_lenses_of_a_microscope.jpg",
+    "credit": "Shixart1985",
+    "license": "CC BY 2.0",
+    "terms": "https://creativecommons.org/licenses/by/2.0/",
+    "sourcePixels": [7360, 4912],
+    "sourceSha256": "4c1dadd41303f39c022ec5f0390faa436908c5da4183fd81706403a0e62eeca6",
+    "delivery": {
+      "960": {
+        "height": 540,
+        "bytes": 22422,
+        "sha256": "06e8953b5d13fb635fef492f02acb0ffbe095599c19e958e94485c814e8ab782"
+      },
+      "1920": {
+        "height": 1080,
+        "bytes": 56736,
+        "sha256": "e1e4304a22b3ed8d5a42265cb43f41bda2aa42d81241dc5ee448f82a24990e9f"
+      },
+      "3840": {
+        "height": 2160,
+        "bytes": 358552,
+        "sha256": "4e754dcd89856b177bfa11ee511a48feaff20c775718a5b83ac86e8e7481626e"
+      }
+    }
+  },
+  "quartz": {
+    "subject": "Close view of quartz crystals",
+    "source": "https://commons.wikimedia.org/wiki/File:Quartz_crystals_(12250160103).jpg",
+    "credit": "James Petts from London, England",
+    "license": "CC BY-SA 2.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "sourcePixels": [4608, 3456],
+    "sourceSha256": "15b1f10dfccac2acd8c2b346b4329ffbb1e32f8fb5abaf6d6bc72287a5788925",
+    "delivery": {
+      "960": {
+        "height": 540,
+        "bytes": 17782,
+        "sha256": "ee36fb456fed259f847cac116eb58c86cf782ae92b7c5f86d18353057e2d427b"
+      },
+      "1920": {
+        "height": 1080,
+        "bytes": 44196,
+        "sha256": "2689a46b54c31c2afcd0f54646571db2682a0171355244e7ef7a53cfbb28f07d"
+      },
+      "3840": {
+        "height": 2160,
+        "bytes": 149526,
+        "sha256": "53b487d41fa3dc4f6f8e5b0f5754f558ffcc3f24411bd32cd6a87db04b35b28d"
+      }
+    }
+  },
+  "milling": {
+    "subject": "A milling tool cutting metal",
+    "source": "https://www.pexels.com/photo/close-up-photo-of-metal-tool-10406128/",
+    "credit": "Pexels · 10406128",
+    "license": "Pexels",
+    "terms": "https://www.pexels.com/license/",
+    "sourcePixels": [4349, 4000],
+    "sourceSha256": "743d2ed52e5596d5a84d3a3c1bac8045cbd0deeb6c4e125e7021ae77eb5d226c",
+    "delivery": {
+      "960": {
+        "height": 540,
+        "bytes": 29742,
+        "sha256": "6344eb312c08ac2093e264fd183db84ddaa521637f5854fd2dadd4c776580ec8"
+      },
+      "1920": {
+        "height": 1080,
+        "bytes": 120022,
+        "sha256": "22104c711b2dcead57e53f75aefb40b5e2d5daa8ce5bddc9ac0993990aae68ec"
+      },
+      "3840": {
+        "height": 2160,
+        "bytes": 725960,
+        "sha256": "61664117413b0b92f230e5070314f6c55f967c5c41d41668230e470d5fc2233e"
+      }
+    }
+  },
+  "charlotte": {
+    "subject": "Charlotte, North Carolina, at night",
+    "source": "https://commons.wikimedia.org/wiki/File:Timelapse_of_Charlotte_Skyline.jpg",
+    "credit": "Amebrahtu1997",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourcePixels": [6000, 4000],
+    "sourceSha256": "b222f61f225ca726079a862036ddd1cbcbc4e6933e19367f05b84acab722ca75",
+    "delivery": {
+      "960": {
+        "height": 540,
+        "bytes": 63694,
+        "sha256": "27ffde56da15df844ae33560cfec39aacd9bcf94ce1a37d81765dfe6a6acdfd4"
+      },
+      "1920": {
+        "height": 1080,
+        "bytes": 171880,
+        "sha256": "67a404e02a20d17ea87ffd6d23f441161f10ee5d6fe05dd30127bd64dcaa9a34"
+      },
+      "3840": {
+        "height": 2160,
+        "bytes": 431458,
+        "sha256": "8e5412d0e303f0e51295bebeb3b93e0424ede45193d398378b5432e93a983353"
+      }
+    }
+  }
+}
