@@ -84,6 +84,20 @@ export default function MatterFilm() {
           </svg>
           <span>Hemp fiber and carbon · Concept art</span>
         </div>
+        <figure className="min-w-0" data-matter-chapter={origin.id}>
+          <img
+            src={artRoot + origin.file}
+            alt={origin.alt}
+            width={3840}
+            height={2160}
+            fetchPriority="high"
+            decoding="async"
+            className="block h-auto w-full border border-[#c5b078]/25"
+          />
+          <figcaption className="border-l border-[#c5b078] bg-[#101b1e] px-4 py-3 text-sm leading-relaxed text-[#d9dfd8]">
+            {origin.caption}
+          </figcaption>
+        </figure>
         <div className="lead-text relative z-10 min-w-0">
           <p className="mb-5 font-mono text-xs tracking-[0.18em] text-[#c5b078]">
             THE ARCHITECTURE OF MATTER / {origin.label}
@@ -189,20 +203,15 @@ export default function MatterFilm() {
       <section className="scale-study">
         <div className="lab-reference order-first min-w-0 lg:order-none">
           <Photo name="optic" study="tamerian" />
-          <figure className="min-w-0" data-matter-chapter={origin.id}>
-            <img
-              src={artRoot + origin.file}
-              alt={origin.alt}
-              width={3840}
-              height={2160}
-              fetchPriority="high"
-              decoding="async"
-              className="block h-auto w-full border border-[#c5b078]/25"
-            />
-            <figcaption className="border-l border-[#c5b078] bg-[#101b1e] px-4 py-3 text-sm leading-relaxed text-[#d9dfd8]">
-              {origin.caption}
-            </figcaption>
-          </figure>
+          <div className="question">
+            <small>From fiber to section</small>
+            <h2>Look at the cut edge.</h2>
+            <p>
+              The drawing follows a single strand. Under the lens, the question
+              changes. How evenly does the crystalline phase meet the carbon,
+              and does that contact survive repeated loading?
+            </p>
+          </div>
         </div>
       </section>
       <nav

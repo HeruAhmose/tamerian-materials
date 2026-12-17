@@ -868,3 +868,44 @@ body :is(#tech, #comp, #energy, #apps, #ip) h2 {
     padding-block: 3rem;
   }
 }
+body #hero [data-matter-chapter="origin"] {
+  position: absolute;
+  z-index: 2;
+  right: 5vw;
+  bottom: 11svh;
+  width: 24vw;
+  margin: 0;
+  background: #080e12d9;
+  box-shadow: 0 10px 60px #0005;
+}
+body #hero [data-matter-chapter="origin"] figcaption {
+  font: 400 clamp(12px, 0.85vw, 30px) / 1.4 var(--sans);
+  padding: 0.7em 1em;
+}
+body #hero .illumination span {
+  display: none;
+}
+body .scale-study .question h2 {
+  font-size: clamp(2.8rem, 4.8vw, 10rem);
+  margin: 0.25em 0;
+}
+body .scale-study .question small {
+  color: var(--gild);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+@media (max-width: 900px) {
+  body #hero [data-matter-chapter="origin"] {
+    top: 5rem;
+    bottom: auto;
+    width: 46vw;
+    right: 5vw;
+  }
+  body #hero .illumination {
+    aspect-ratio: 1.16;
+  }
+  body #hero [data-matter-chapter="origin"] figcaption {
+    font-size: 11px;
+  }
+}
