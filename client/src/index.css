@@ -462,8 +462,10 @@
 [data-matter-film] .lab-reference .studio-reference {
   margin-bottom: 0.8rem;
 }
-@media (max-width: 1023px) {
+@media (min-width: 1024px) {
+  [data-matter-film] .lab-reference .studio-reference,
   [data-matter-film] .lab-reference figure[data-matter-chapter] {
-    order: 1;
+    width: min(100%, max(25rem, 54vh), 900px);
+    margin-inline: auto;
   }
 }
