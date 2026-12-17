@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Photo } from "@/components/Photo";
 import { useSound } from "@/contexts/SoundContext";
 
@@ -51,6 +52,7 @@ const chapters = [
 export default function MatterFilm() {
   const { play } = useSound();
   const origin = chapters[0];
+  const [split, setSplit] = useState(46);
 
   return (
     <div className="relative z-10 bg-[#080e12]" data-matter-film>
@@ -133,73 +135,62 @@ export default function MatterFilm() {
           </div>
         </div>
       </section>
-      <nav className="thread" aria-label="Follow the material">
-        <div className="thread-head">
-          <p>Follow the material</p>
-          <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#tamerian">
-            Studio artwork ↗
-          </a>
+      <section className="lens" aria-labelledby="lens-title">
+        <div>
+          <p>01 — 02 &nbsp; / &nbsp; Material studies</p>
+          <h2 id="lens-title">Where does the fiber end?</h2>
+          <p>
+            Slide from the weave to the cut edge. The gold thread becomes a line
+            between layers. The research question is whether a layer could sense
+            strain as the material bends.
+          </p>
+          <a href="#comp">Study the proposed structure ↓</a>
         </div>
-        <div className="thread-cut">
-          <a className="thread-link" href="#tech">
-            <img
-              alt=""
-              loading="lazy"
-              sizes="(max-width:900px) 100vw, 52vw"
-              src={import.meta.env.BASE_URL + "studio/tamerian.webp"}
-              srcSet={
-                import.meta.env.BASE_URL +
-                "studio/tamerian.webp 1672w, " +
-                import.meta.env.BASE_URL +
-                "studio/tamerian-uhd.webp 3840w"
-              }
-            />
-            <span>
-              <small>01 / Scale</small>
-              <strong>Science</strong>
-              <i aria-hidden="true">⟶</i>
+        <figure>
+          <div className="lens-split">
+            {["filament", "tamerian"].map((name, i) => {
+              const src = import.meta.env.BASE_URL + "studio/" + name;
+              return (
+                <img
+                  key={name}
+                  sizes="(max-width:900px) 100vw, 64vw"
+                  alt={
+                    i
+                      ? "An imagined layered sample under a microscope"
+                      : "Gold fibers meeting a dark weave"
+                  }
+                  src={src + ".webp"}
+                  srcSet={src + ".webp 1672w, " + src + "-uhd.webp 3840w"}
+                  style={
+                    i ? { clipPath: "inset(0 0 0 " + split + "%)" } : undefined
+                  }
+                  loading="lazy"
+                />
+              );
+            })}
+            <span style={{ left: split + "%" }} aria-hidden="true">
+              ↔
             </span>
-          </a>
-          <a className="thread-link" href="#comp">
-            <img
-              alt=""
-              loading="lazy"
-              sizes="(max-width:900px) 100vw, 52vw"
-              src={import.meta.env.BASE_URL + "photography/quartz-960.webp"}
-              srcSet={
-                import.meta.env.BASE_URL +
-                "photography/quartz-960.webp 960w, " +
-                import.meta.env.BASE_URL +
-                "photography/quartz-3840.webp 3840w"
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={split}
+              aria-label="Compare weave and cross-section"
+              aria-valuetext={
+                split + "% weave, " + (100 - split) + "% cut edge"
               }
+              onChange={e => setSplit(+e.target.value)}
             />
-            <span>
-              <small>02 / Structure</small>
-              <strong>Composition</strong>
-              <i aria-hidden="true">⟶</i>
-            </span>
-          </a>
-          <a className="thread-link" href="#energy">
-            <img
-              alt=""
-              loading="lazy"
-              sizes="(max-width:900px) 100vw, 52vw"
-              src={import.meta.env.BASE_URL + "photography/milling-960.webp"}
-              srcSet={
-                import.meta.env.BASE_URL +
-                "photography/milling-960.webp 960w, " +
-                import.meta.env.BASE_URL +
-                "photography/milling-3840.webp 3840w"
-              }
-            />
-            <span>
-              <small>03 / Response</small>
-              <strong>Energy</strong>
-              <i aria-hidden="true">⟶</i>
-            </span>
-          </a>
-        </div>
-      </nav>
+          </div>
+          <figcaption>
+            Concept artwork · No microscopy data
+            <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#fashion">
+              Follow the pattern into MeLaNiNa ↗
+            </a>
+          </figcaption>
+        </figure>
+      </section>
       <section className="scale-study">
         <div className="lab-reference order-first min-w-0 lg:order-none">
           <Photo name="optic" study="tamerian" />

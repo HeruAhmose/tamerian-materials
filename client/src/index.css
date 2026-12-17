@@ -469,3 +469,108 @@
     margin-inline: auto;
   }
 }
+
+.lens {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  align-items: center;
+  gap: 6vw;
+  padding: 7vw 0 7vw 6vw;
+  background: #0c171c;
+  color: #eef6f1;
+  font:
+    400 clamp(16px, 1.2vw, 44px) / 1.55 "Relay Sans",
+    sans-serif;
+}
+.lens p:first-child,
+.lens figcaption {
+  font-size: 0.77em;
+  color: #a7ded6;
+  letter-spacing: 0.09em;
+}
+.lens h2 {
+  font:
+    400 clamp(48px, 5.2vw, 190px) / 0.99 "Archive Serif",
+    serif;
+  letter-spacing: -0.04em;
+  margin: 0.4em 0;
+}
+.lens a {
+  display: inline-block;
+  color: #ffdc9b;
+  border-bottom: 1px solid currentColor;
+  padding: 0.45em 0;
+}
+.lens > div > a {
+  margin-top: 1em;
+}
+.lens-split {
+  position: relative;
+  aspect-ratio: 1.5;
+  isolation: isolate;
+  overflow: hidden;
+}
+.lens-split img,
+.lens-split input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lens-split span {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffdfa5;
+  color: #04151a;
+  width: 2.6em;
+  height: 2.6em;
+  font-size: 1.35em;
+}
+.lens-split span:after,
+.lens-split span:before {
+  content: "";
+  position: absolute;
+  width: 1px;
+  background: #ffe9bd;
+  height: 70vh;
+  bottom: 100%;
+}
+.lens-split span:after {
+  top: 100%;
+}
+.lens-split input {
+  opacity: 0;
+  margin: 0;
+  cursor: ew-resize;
+}
+.lens-split:focus-within {
+  outline: 3px solid #a6f9ed;
+  outline-offset: -4px;
+}
+.lens figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  flex-wrap: wrap;
+  padding: 1em 5vw 0 0;
+  letter-spacing: 0;
+}
+@media (max-width: 900px) {
+  .lens {
+    grid-template-columns: 1fr;
+    padding: 4em 0;
+  }
+  .lens > div,
+  .lens figcaption {
+    padding-inline: 6vw;
+  }
+  .lens figcaption {
+    font-size: 0.9em;
+  }
+}
