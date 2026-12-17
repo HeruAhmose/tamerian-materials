@@ -56,9 +56,35 @@ export default function MatterFilm() {
     <div className="relative z-10 bg-[#080e12]" data-matter-film>
       <section
         id="hero"
-        className="relative isolate grid items-center gap-6 px-[5vw] pb-12 pt-20 lg:min-h-[90svh] lg:grid-cols-[0.85fr_1.15fr] lg:gap-8 lg:pb-16 lg:pt-24"
+        className="overture relative isolate grid items-center gap-6 px-[5vw] pb-12 pt-20 lg:min-h-[90svh] lg:grid-cols-[0.85fr_1.15fr] lg:gap-8 lg:pb-16 lg:pt-24"
       >
-        <div className="relative z-10 min-w-0">
+        <div className="illumination" aria-hidden="true">
+          <img
+            alt=""
+            fetchPriority="high"
+            sizes="100vw"
+            src={import.meta.env.BASE_URL + "studio/filament.webp"}
+            srcSet={
+              import.meta.env.BASE_URL +
+              "studio/filament.webp 1672w, " +
+              import.meta.env.BASE_URL +
+              "studio/filament-uhd.webp 3840w"
+            }
+          />
+          <svg
+            viewBox="0 0 1600 300"
+            preserveAspectRatio="none"
+            fill="none"
+            stroke="#ffda8c"
+          >
+            <path opacity=".56" d="M-30 220C520 465 974 -58 1630 240" />
+            <path opacity=".32" d="M-30 229C500 451 983 -88 1630 239" />
+            <path opacity=".23" d="M-30 234C510 414 1004 -147 1630 238" />
+            <path opacity=".19" d="M-30 226C510 493 960 25 1630 238" />
+          </svg>
+          <span>Hemp fiber and carbon · Concept art</span>
+        </div>
+        <div className="lead-text relative z-10 min-w-0">
           <p className="mb-5 font-mono text-xs tracking-[0.18em] text-[#c5b078]">
             THE ARCHITECTURE OF MATTER / {origin.label}
           </p>
@@ -71,10 +97,10 @@ export default function MatterFilm() {
             Meets <em className="text-[#8bddd0]">Crystal</em>
           </h1>
           <p className="mb-8 max-w-xl text-base leading-relaxed text-[#d2d8d4] md:text-lg">
-            Bio-derived multifunctional composites for self-powered sensing — a
-            patent-pending research direction combining hemp-derived carbon with
-            functional crystalline phases. Integrated performance remains to be
-            experimentally validated.
+            Can a material sense a footstep using energy from the step itself?
+            The proposed composite pairs hemp-derived carbon with crystalline
+            phases. Integrated performance remains to be experimentally
+            validated.
           </p>
           <div className="flex flex-wrap gap-3">
             <a
@@ -92,6 +118,75 @@ export default function MatterFilm() {
             </a>
           </div>
         </div>
+      </section>
+      <nav className="thread" aria-label="Follow the material">
+        <div className="thread-head">
+          <p>Follow the material</p>
+          <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#tamerian">
+            Studio artwork ↗
+          </a>
+        </div>
+        <div className="thread-cut">
+          <a className="thread-link" href="#tech">
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "studio/tamerian.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "studio/tamerian.webp 1672w, " +
+                import.meta.env.BASE_URL +
+                "studio/tamerian-uhd.webp 3840w"
+              }
+            />
+            <span>
+              <small>01 / Scale</small>
+              <strong>Science</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+          <a className="thread-link" href="#comp">
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "photography/quartz-960.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "photography/quartz-960.webp 960w, " +
+                import.meta.env.BASE_URL +
+                "photography/quartz-3840.webp 3840w"
+              }
+            />
+            <span>
+              <small>02 / Structure</small>
+              <strong>Composition</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+          <a className="thread-link" href="#energy">
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "photography/milling-960.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "photography/milling-960.webp 960w, " +
+                import.meta.env.BASE_URL +
+                "photography/milling-3840.webp 3840w"
+              }
+            />
+            <span>
+              <small>03 / Response</small>
+              <strong>Energy</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+        </div>
+      </nav>
+      <section className="scale-study">
         <div className="lab-reference order-first min-w-0 lg:order-none">
           <Photo name="optic" study="tamerian" />
           <figure className="min-w-0" data-matter-chapter={origin.id}>
@@ -176,6 +271,73 @@ export default function MatterFilm() {
           </div>
         </article>
       ))}
+      <nav className="thread" aria-label="Follow the material">
+        <div className="thread-head">
+          <p>Follow the material</p>
+          <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#tamerian">
+            Studio artwork ↗
+          </a>
+        </div>
+        <div className="thread-cut">
+          <a className="thread-link" href="#comp">
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "photography/quartz-960.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "photography/quartz-960.webp 960w, " +
+                import.meta.env.BASE_URL +
+                "photography/quartz-3840.webp 3840w"
+              }
+            />
+            <span>
+              <small>02 / Structure</small>
+              <strong>Composition</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+          <a className="thread-link" href="#apps">
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "photography/charlotte-960.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "photography/charlotte-960.webp 960w, " +
+                import.meta.env.BASE_URL +
+                "photography/charlotte-3840.webp 3840w"
+              }
+            />
+            <span>
+              <small>04 / Environment</small>
+              <strong>Applications</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+          <a className="thread-link" href="#ip">
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "studio/filament.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "studio/filament.webp 1672w, " +
+                import.meta.env.BASE_URL +
+                "studio/filament-uhd.webp 3840w"
+              }
+            />
+            <span>
+              <small>05 / Filing</small>
+              <strong>The claims</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+        </div>
+      </nav>
     </div>
   );
 }
