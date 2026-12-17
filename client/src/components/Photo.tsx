@@ -4,14 +4,67 @@ const subjects = {
   milling: "A milling tool cutting metal",
   charlotte: "Charlotte, North Carolina, at night",
 } as const;
+const studies = {
+  tamerian: [
+    "01",
+    "Tamerian Materials",
+    "A dark layered sample held on a brass microscope stage, its torn edge lit from the side.",
+  ],
+} as const;
+type Study = keyof typeof studies;
+const edition =
+  "https://heruahmose.github.io/trai-portfolio/studio/index.html#";
+export function StudioPlate({
+  id,
+  lazy = false,
+}: {
+  id: Study;
+  lazy?: boolean;
+}) {
+  const [number, title, alt] = studies[id];
+  return (
+    <a
+      className="studio-plate"
+      href={edition + id}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <img
+        src={import.meta.env.BASE_URL + "studio/" + id + ".webp"}
+        data-studio={id}
+        width={1672}
+        height={941}
+        loading={lazy ? "lazy" : "eager"}
+        decoding="async"
+        alt={alt}
+      />
+      <span className="studio-meta">
+        <span>
+          {number} / {title} · AI concept
+        </span>
+        <b>View study ↗</b>
+      </span>
+    </a>
+  );
+}
 type Plate = keyof typeof subjects;
-type Props = { name: Plate; mode?: "still" | "backdrop"; lazy?: boolean };
+type Props = {
+  study?: Study;
+  name: Plate;
+  mode?: "still" | "backdrop";
+  lazy?: boolean;
+};
 
-export function Photo({ name, mode = "still", lazy = false }: Props) {
+export function Photo({ name, study, mode = "still", lazy = false }: Props) {
   const root = import.meta.env.BASE_URL + "photography/";
   const file = (width: number) => root + name + "-" + width + ".webp";
   return (
-    <figure className={"editorial-photo photo-" + mode}>
+    <figure
+      className={
+        "editorial-photo photo-" + mode + (study ? " studio-reference" : "")
+      }
+    >
+      {study && <StudioPlate id={study} lazy={lazy} />}
       <img
         data-photo={name}
         width={3840}
@@ -20,7 +73,11 @@ export function Photo({ name, mode = "still", lazy = false }: Props) {
         src={file(1920)}
         srcSet={[960, 1920, 3840].map(w => file(w) + " " + w + "w").join(", ")}
         sizes={
-          mode === "backdrop" ? "100vw" : "(min-width: 1024px) 60vw, 100vw"
+          study
+            ? "74px"
+            : mode === "backdrop"
+              ? "100vw"
+              : "(min-width: 1024px) 60vw, 100vw"
         }
         loading={lazy ? "lazy" : "eager"}
         fetchPriority={lazy ? "auto" : "high"}
@@ -46,6 +103,18 @@ export function Photo({ name, mode = "still", lazy = false }: Props) {
         >
           4K story
         </a>
+        {!study && mode === "still" && (
+          <>
+            {" · "}
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href={edition + "tamerian"}
+            >
+              Design studies
+            </a>
+          </>
+        )}
       </figcaption>
     </figure>
   );

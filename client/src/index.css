@@ -360,3 +360,112 @@
     order: -1;
   }
 }
+
+/* The Living Blueprint — keep the full frame visible and separate the photographic source. */
+.studio-plate {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 1672px;
+  min-width: 0;
+  margin-inline: auto;
+  background: #0b1013;
+  color: #f7f0e2;
+  text-align: left;
+  text-decoration: none;
+  pointer-events: auto;
+  border: 1px solid #bc9a604d;
+  box-shadow: 0 1.25rem 3rem #0002;
+}
+[data-matter-film] .lab-reference .studio-plate img[data-studio],
+.studio-reference .studio-plate img[data-studio] {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+  margin: 0;
+}
+.studio-plate .studio-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  line-height: 1.4;
+  font:
+    500 clamp(0.73rem, 0.85vw, 1rem) / 1.4 system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+  color: #e8decd;
+}
+.studio-meta b {
+  color: #ecc889;
+  font-weight: 550;
+}
+.studio-plate:hover,
+.studio-plate:focus-visible {
+  outline: 2px solid #ebcc91;
+  outline-offset: 3px;
+}
+.editorial-photo.studio-reference {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr);
+  align-items: stretch;
+  background: #10171c;
+}
+.studio-reference .studio-plate {
+  grid-column: 1/-1;
+  box-shadow: none;
+}
+[data-matter-film]
+  .lab-reference
+  .editorial-photo.studio-reference
+  > img[data-photo] {
+  width: 100%;
+  height: 100%;
+  min-height: 3rem;
+  max-height: 5.5rem;
+  object-fit: cover;
+  aspect-ratio: auto;
+}
+.editorial-photo.studio-reference figcaption {
+  align-self: center;
+  color: #d9d0c1;
+  border: 0;
+  background: none;
+}
+.editorial-photo figcaption a {
+  display: inline-block;
+}
+.editorial-photo figcaption a:hover {
+  color: #fff;
+}
+.editorial-photo figcaption a:focus-visible {
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .studio-plate .studio-meta {
+    font-size: 0.7rem;
+    padding: 0.75rem;
+    gap: 0.4rem;
+  }
+  .editorial-photo.studio-reference {
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+  }
+}
+
+/* Studio adaptations */
+[data-matter-film] .lab-reference .studio-reference {
+  margin-bottom: 0.8rem;
+}
+@media (min-width: 1024px) {
+  [data-matter-film] .lab-reference .studio-reference,
+  [data-matter-film] .lab-reference figure[data-matter-chapter] {
+    width: min(100%, max(25rem, 54vh), 900px);
+    margin-inline: auto;
+  }
+}
