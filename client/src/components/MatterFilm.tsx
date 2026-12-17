@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Photo } from "@/components/Photo";
 import { useSound } from "@/contexts/SoundContext";
 
@@ -51,14 +52,55 @@ const chapters = [
 export default function MatterFilm() {
   const { play } = useSound();
   const origin = chapters[0];
+  const [split, setSplit] = useState(46);
 
   return (
     <div className="relative z-10 bg-[#080e12]" data-matter-film>
       <section
         id="hero"
-        className="relative isolate grid items-center gap-6 px-[5vw] pb-12 pt-20 lg:min-h-[90svh] lg:grid-cols-[0.85fr_1.15fr] lg:gap-8 lg:pb-16 lg:pt-24"
+        className="overture relative isolate grid items-center gap-6 px-[5vw] pb-12 pt-20 lg:min-h-[90svh] lg:grid-cols-[0.85fr_1.15fr] lg:gap-8 lg:pb-16 lg:pt-24"
       >
-        <div className="relative z-10 min-w-0">
+        <div className="illumination" aria-hidden="true">
+          <img
+            alt=""
+            fetchPriority="high"
+            sizes="100vw"
+            src={import.meta.env.BASE_URL + "studio/filament.webp"}
+            srcSet={
+              import.meta.env.BASE_URL +
+              "studio/filament.webp 1672w, " +
+              import.meta.env.BASE_URL +
+              "studio/filament-uhd.webp 3840w"
+            }
+          />
+          <svg
+            viewBox="0 0 1600 300"
+            preserveAspectRatio="none"
+            fill="none"
+            stroke="#ffda8c"
+          >
+            <path opacity=".56" d="M-30 220C520 465 974 -58 1630 240" />
+            <path opacity=".32" d="M-30 229C500 451 983 -88 1630 239" />
+            <path opacity=".23" d="M-30 234C510 414 1004 -147 1630 238" />
+            <path opacity=".19" d="M-30 226C510 493 960 25 1630 238" />
+          </svg>
+          <span>Hemp fiber and carbon · Concept art</span>
+        </div>
+        <figure className="min-w-0" data-matter-chapter={origin.id}>
+          <img
+            src={artRoot + origin.file}
+            alt={origin.alt}
+            width={3840}
+            height={2160}
+            fetchPriority="high"
+            decoding="async"
+            className="block h-auto w-full border border-[#c5b078]/25"
+          />
+          <figcaption className="border-l border-[#c5b078] bg-[#101b1e] px-4 py-3 text-sm leading-relaxed text-[#d9dfd8]">
+            {origin.caption}
+          </figcaption>
+        </figure>
+        <div className="lead-text relative z-10 min-w-0">
           <p className="mb-5 font-mono text-xs tracking-[0.18em] text-[#c5b078]">
             THE ARCHITECTURE OF MATTER / {origin.label}
           </p>
@@ -71,10 +113,10 @@ export default function MatterFilm() {
             Meets <em className="text-[#8bddd0]">Crystal</em>
           </h1>
           <p className="mb-8 max-w-xl text-base leading-relaxed text-[#d2d8d4] md:text-lg">
-            Bio-derived multifunctional composites for self-powered sensing — a
-            patent-pending research direction combining hemp-derived carbon with
-            functional crystalline phases. Integrated performance remains to be
-            experimentally validated.
+            Can a material sense a footstep using energy from the step itself?
+            The proposed composite pairs hemp-derived carbon with crystalline
+            phases. Integrated performance remains to be experimentally
+            validated.
           </p>
           <div className="flex flex-wrap gap-3">
             <a
@@ -92,22 +134,75 @@ export default function MatterFilm() {
             </a>
           </div>
         </div>
+      </section>
+      <section className="lens" aria-labelledby="lens-title">
+        <div>
+          <p>01 — 02 &nbsp; / &nbsp; Material studies</p>
+          <h2 id="lens-title">Where does the fiber end?</h2>
+          <p>
+            Slide from the weave to the cut edge. The gold thread becomes a line
+            between layers. The research question is whether a layer could sense
+            strain as the material bends.
+          </p>
+          <a href="#comp">Study the proposed structure ↓</a>
+        </div>
+        <figure>
+          <div className="lens-split">
+            {["filament", "tamerian"].map((name, i) => {
+              const src = import.meta.env.BASE_URL + "studio/" + name;
+              return (
+                <img
+                  key={name}
+                  sizes="(max-width:900px) 100vw, 64vw"
+                  alt={
+                    i
+                      ? "An imagined layered sample under a microscope"
+                      : "Gold fibers meeting a dark weave"
+                  }
+                  src={src + ".webp"}
+                  srcSet={src + ".webp 1672w, " + src + "-uhd.webp 3840w"}
+                  style={
+                    i ? { clipPath: "inset(0 0 0 " + split + "%)" } : undefined
+                  }
+                  loading="lazy"
+                />
+              );
+            })}
+            <span style={{ left: split + "%" }} aria-hidden="true">
+              ↔
+            </span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={split}
+              aria-label="Compare weave and cross-section"
+              aria-valuetext={
+                split + "% weave, " + (100 - split) + "% cut edge"
+              }
+              onChange={e => setSplit(+e.target.value)}
+            />
+          </div>
+          <figcaption>
+            Concept artwork · No microscopy data
+            <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#fashion">
+              Follow the pattern into MeLaNiNa ↗
+            </a>
+          </figcaption>
+        </figure>
+      </section>
+      <section className="scale-study">
         <div className="lab-reference order-first min-w-0 lg:order-none">
           <Photo name="optic" study="tamerian" />
-          <figure className="min-w-0" data-matter-chapter={origin.id}>
-            <img
-              src={artRoot + origin.file}
-              alt={origin.alt}
-              width={3840}
-              height={2160}
-              fetchPriority="high"
-              decoding="async"
-              className="block h-auto w-full border border-[#c5b078]/25"
-            />
-            <figcaption className="border-l border-[#c5b078] bg-[#101b1e] px-4 py-3 text-sm leading-relaxed text-[#d9dfd8]">
-              {origin.caption}
-            </figcaption>
-          </figure>
+          <div className="question">
+            <small>From fiber to section</small>
+            <h2>Look at the cut edge.</h2>
+            <p>
+              The drawing follows a single strand. Under the lens, the question
+              changes. How evenly does the crystalline phase meet the carbon,
+              and does that contact survive repeated loading?
+            </p>
+          </div>
         </div>
       </section>
       <nav
@@ -176,6 +271,73 @@ export default function MatterFilm() {
           </div>
         </article>
       ))}
+      <nav className="thread" aria-label="Follow the material">
+        <div className="thread-head">
+          <p>Follow the material</p>
+          <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#tamerian">
+            Studio artwork ↗
+          </a>
+        </div>
+        <div className="thread-cut">
+          <a className="thread-link" href="#comp">
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "photography/quartz-960.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "photography/quartz-960.webp 960w, " +
+                import.meta.env.BASE_URL +
+                "photography/quartz-3840.webp 3840w"
+              }
+            />
+            <span>
+              <small>02 / Structure</small>
+              <strong>Composition</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+          <a className="thread-link" href="#apps">
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "photography/charlotte-960.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "photography/charlotte-960.webp 960w, " +
+                import.meta.env.BASE_URL +
+                "photography/charlotte-3840.webp 3840w"
+              }
+            />
+            <span>
+              <small>04 / Environment</small>
+              <strong>Applications</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+          <a className="thread-link" href="#ip">
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "studio/filament.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "studio/filament.webp 1672w, " +
+                import.meta.env.BASE_URL +
+                "studio/filament-uhd.webp 3840w"
+              }
+            />
+            <span>
+              <small>05 / Filing</small>
+              <strong>The claims</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+        </div>
+      </nav>
     </div>
   );
 }
