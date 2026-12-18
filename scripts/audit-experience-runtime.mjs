@@ -237,6 +237,9 @@ try {
         !state.captionVisible ||
         state.captionObscured ||
         !state.researchInFlow ||
+        (viewport === "mobile" &&
+          id === "origin" &&
+          state.imageWidth < width * 0.85) ||
         (viewport === "desktop" &&
           id !== "origin" &&
           state.imageWidth < width * 0.5) ||
