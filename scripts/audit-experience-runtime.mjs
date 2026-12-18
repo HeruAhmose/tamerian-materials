@@ -190,6 +190,7 @@ try {
             });
             return {
               imageWidth: rect.width,
+              imageHeight: rect.height,
               captionVisible:
                 captionRect.top >= 0 && captionRect.bottom <= innerHeight,
               captionObscured: overlaps,
@@ -214,12 +215,23 @@ try {
           ")"
       );
       const expectedFile =
-        String(ids.indexOf(id) + 1).padStart(2, "0") + "-" + id + ".svg";
+        id === "origin"
+          ? "01-origin-concept-r19.webp"
+          : String(ids.indexOf(id) + 1).padStart(2, "0") + "-" + id + ".svg";
+      const nativeWidth = id === "origin" ? 1672 : 3840;
+      const nativeHeight = id === "origin" ? 941 : 2160;
       if (
         !state ||
         !state.source.endsWith("/cinematic/" + expectedFile) ||
-        state.width !== 3840 ||
-        state.height !== 2160 ||
+        state.width !== nativeWidth ||
+        state.height !== nativeHeight ||
+        (id === "origin" &&
+          !state.caption.includes(
+            "AI-generated, not microscopy or measured data."
+          )) ||
+        Math.abs(
+          state.imageHeight - (state.imageWidth * nativeHeight) / nativeWidth
+        ) > 3 ||
         !state.fits ||
         !state.captionFits ||
         !state.captionVisible ||
@@ -258,9 +270,9 @@ try {
               image.src = source;
               await image.decode();
               const canvas = document.createElement("canvas");
-              canvas.width = 3840;
-              canvas.height = 2160;
-              canvas.getContext("2d").drawImage(image, 0, 0, 3840, 2160);
+              canvas.width = image.naturalWidth;
+              canvas.height = image.naturalHeight;
+              canvas.getContext("2d").drawImage(image, 0, 0);
               return canvas.toDataURL("image/png").split(",")[1];
             }).toString() +
             ")(" +
@@ -271,12 +283,17 @@ try {
         if (
           master.length < 10000 ||
           master.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
-          master.readUInt32BE(16) !== 3840 ||
-          master.readUInt32BE(20) !== 2160
+          master.readUInt32BE(16) !== nativeWidth ||
+          master.readUInt32BE(20) !== nativeHeight
         ) {
-          throw new Error("Invalid UHD artwork raster");
+          throw new Error("Invalid native-dimension artwork raster");
         }
-        await fs.writeFile("matter-4k-" + id + ".png", master);
+        await fs.writeFile(
+          id === "origin"
+            ? "matter-native-origin.png"
+            : "matter-4k-" + id + ".png",
+          master
+        );
       }
       captures.push({ id, ...state });
     }
