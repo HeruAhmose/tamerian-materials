@@ -896,16 +896,30 @@ body .scale-study .question small {
   letter-spacing: 0.15em;
 }
 @media (max-width: 900px) {
-  body #hero [data-matter-chapter="origin"] {
-    top: 5rem;
-    bottom: auto;
-    width: 46vw;
-    right: 5vw;
+  body #hero.overture {
+    background: linear-gradient(164deg, #172329, #060c11 62%) !important;
+    padding-top: clamp(4.35rem, 10vw, 6rem) !important;
   }
   body #hero .illumination {
-    aspect-ratio: 1.16;
+    display: none;
+  }
+  body #hero [data-matter-chapter="origin"] {
+    position: relative;
+    inset: auto;
+    width: 88vw;
+    max-width: 42rem;
+    margin: 0 auto 1.75rem;
+    background: transparent;
+    box-shadow: none;
+  }
+  body #hero [data-matter-chapter="origin"] img {
+    border-color: #c5b07866;
   }
   body #hero [data-matter-chapter="origin"] figcaption {
-    font-size: 11px;
+    padding: 0.65rem 0 0;
+    font-size: 12px;
+  }
+  body #hero.overture .lead-text {
+    padding-bottom: 3.8rem !important;
   }
 }
