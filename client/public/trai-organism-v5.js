@@ -2094,6 +2094,19 @@ html[data-trai-v5-internal="true"]::view-transition-new(root) {
 
     if (world && world.id !== SELF) {
       if (!isPlainPrimaryClick(event)) return;
+      var canonical = new URL(world.url);
+      if (
+        url.protocol === "https:" &&
+        !url.username &&
+        !url.password &&
+        url.origin === canonical.origin &&
+        (normalizedPath(url.pathname) !== normalizedPath(canonical.pathname) ||
+          url.search ||
+          url.hash ||
+          anchor.target.toLowerCase() === "_blank")
+      ) {
+        return;
+      }
       gateNavigationEvent(event);
       openPortal(world.id, anchor);
       return;
