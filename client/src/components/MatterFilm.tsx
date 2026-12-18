@@ -181,9 +181,28 @@ export default function MatterFilm() {
             />
           </div>
           <figcaption>
-            Concept artwork · No microscopy data
-            <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#fashion">
-              Follow the pattern into MeLaNiNa ↗
+            <span>Concept artwork · No microscopy data</span>
+            <a
+              className="lens-handoff"
+              href="https://heruahmose.github.io/trai-portfolio/melanina/#split-apex-study"
+              aria-label="MeLaNiNa: open the Interrupted Seam study"
+            >
+              <img
+                src={
+                  import.meta.env.BASE_URL + "studio/interrupted-seam-480.webp"
+                }
+                srcSet={`${import.meta.env.BASE_URL}studio/interrupted-seam-480.webp 480w, ${import.meta.env.BASE_URL}studio/interrupted-seam-768.webp 768w`}
+                sizes="208px"
+                width={480}
+                height={270}
+                loading="lazy"
+                decoding="async"
+                alt=""
+              />
+              <span className="lens-handoff-label">
+                <strong>MeLaNiNa</strong>
+                <small>Next · Blender render</small>
+              </span>
             </a>
           </figcaption>
         </figure>

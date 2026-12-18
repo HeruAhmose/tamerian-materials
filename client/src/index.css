@@ -561,6 +561,28 @@
   padding: 1em 5vw 0 0;
   letter-spacing: 0;
 }
+.lens figcaption .lens-handoff {
+  display: grid;
+  gap: 0.45rem;
+  width: min(100%, 13rem);
+  padding: 0 0 0.65rem;
+}
+.lens-handoff img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lens-handoff-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.5rem;
+}
+.lens-handoff:focus-visible {
+  outline: 2px solid #a6f9ed;
+  outline-offset: 4px;
+}
 @media (max-width: 900px) {
   .lens {
     grid-template-columns: 1fr;
