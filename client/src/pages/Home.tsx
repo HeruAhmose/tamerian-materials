@@ -24,7 +24,7 @@ import GlowDivider from "@/components/GlowDivider";
 import ScrollToTop from "@/components/ScrollToTop";
 import SoundToggle from "@/components/SoundToggle";
 import TiltCard from "@/components/TiltCard";
-import MatterFilm from "@/components/MatterFilm";
+import MatterFilm, { FILAMENT_STUDY_ID } from "@/components/MatterFilm";
 import FloatingElements from "@/components/FloatingElements";
 import TypewriterText from "@/components/TypewriterText";
 import AnimatedCounter from "@/components/AnimatedCounter";
@@ -2147,7 +2147,10 @@ function ImageDivider({ src, alt }: { src: string; alt: string }) {
 // MAIN HOME COMPONENT
 // ═══════════════════════════════════════════════════════════════
 export default function Home() {
-  const [introComplete, setIntroComplete] = useState(false);
+  const [directFilamentArrival] = useState(
+    () => window.location.hash === `#${FILAMENT_STUDY_ID}`
+  );
+  const [introComplete, setIntroComplete] = useState(directFilamentArrival);
   const [modalCard, setModalCard] = useState<number | null>(null);
 
   const handleIntroComplete = useCallback(() => {
@@ -2166,7 +2169,9 @@ export default function Home() {
   return (
     <div className="relative" style={{ background: "var(--void)" }}>
       {/* Cinematic intro */}
-      <CinematicIntro onComplete={handleIntroComplete} />
+      {!directFilamentArrival && (
+        <CinematicIntro onComplete={handleIntroComplete} />
+      )}
 
       {/* Background layers */}
       <ParticleCanvas />

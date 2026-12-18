@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Photo } from "@/components/Photo";
 import { useSound } from "@/contexts/SoundContext";
 
 const artRoot = "/images/tamerian/cinematic/";
+export const FILAMENT_STUDY_ID = "filament-study";
 
 const chapters = [
   {
@@ -54,6 +55,30 @@ export default function MatterFilm() {
   const { play } = useSound();
   const origin = chapters[0];
   const [split, setSplit] = useState(46);
+  const filamentStudy = useRef<HTMLElement>(null);
+  const filamentTitle = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    let frame: number | undefined;
+    const landOnFilament = () => {
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      if (window.location.hash !== `#${FILAMENT_STUDY_ID}`) return;
+      frame = window.requestAnimationFrame(() => {
+        filamentTitle.current?.focus({ preventScroll: true });
+        filamentStudy.current?.scrollIntoView({
+          block: "start",
+          behavior: "instant",
+        });
+      });
+    };
+
+    landOnFilament();
+    window.addEventListener("hashchange", landOnFilament);
+    return () => {
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", landOnFilament);
+    };
+  }, []);
 
   return (
     <div className="relative z-10 bg-[#080e12]" data-matter-film>
@@ -136,12 +161,24 @@ export default function MatterFilm() {
           </div>
         </div>
       </section>
-      <section className="lens" aria-labelledby="lens-title">
+      <section
+        ref={filamentStudy}
+        id={FILAMENT_STUDY_ID}
+        className="lens scroll-mt-24"
+        aria-labelledby="lens-title"
+      >
         <div>
           <p>01 — 02 &nbsp; / &nbsp; Material studies</p>
-          <h2 id="lens-title">Where does the fiber end?</h2>
+          <h2 ref={filamentTitle} id="lens-title" tabIndex={-1}>
+            Where does the fiber end?
+          </h2>
           <p>Could one layer sense strain as the material bends?</p>
-          <a href="#comp">Study the proposed structure ↓</a>
+          <div className="flex flex-wrap items-start gap-x-6">
+            <a href="#comp">Study the proposed structure ↓</a>
+            <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#filament">
+              Return to First Light: A strand of light ↗
+            </a>
+          </div>
         </div>
         <figure>
           <div className="lens-split">
