@@ -222,7 +222,7 @@ function TechSection({ onCardClick }: { onCardClick: (idx: number) => void }) {
       id="tech"
       eyebrow="Core Innovation"
       title="Four Technologies, One Material"
-      subtitle="Explore the application-defined architecture and target ranges. These are patent claims and research hypotheses, not completed integrated-composite results."
+      subtitle="Patent claims and research hypotheses, not validated integrated-composite results."
       dark
     >
       <FloatingElements count={4} color="#45e8d8" type="hex" />
@@ -423,7 +423,7 @@ function CompositionSection() {
       id="comp"
       eyebrow="Composite Architecture — Claim 15"
       title="Engineered Across Three Scales"
-      subtitle="A material architecture instrument: structural carbon, micron-scale crystals, and nanoscale functional phases mapped as one interacting system."
+      subtitle="Structural carbon, micron-scale crystals and nanoscale functional phases."
     >
       <div
         className="grid gap-8 lg:grid-cols-[1.08fr_.92fr]"
@@ -532,15 +532,9 @@ function CompositionSection() {
 
         <StaggerReveal delay={0.1}>
           <div className="space-y-3">
-            <div className="mb-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/38">
-                COMPOSITION INSTRUMENTS
-              </p>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55">
-                Select a phase to isolate its role in the hierarchy. The visual
-                field responds as a system, not a list of ingredients.
-              </p>
-            </div>
+            <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.2em] text-white/38">
+              SELECT A PHASE
+            </p>
             {COMPOSITION.map((item, index) => {
               const chosen = item.m === active;
               return (
@@ -1171,7 +1165,7 @@ function ManufacturingSection() {
       id="mfg"
       eyebrow="Manufacturing — Claim 16"
       title="Seven Controlled Transformations"
-      subtitle="The provisional application defines this proposed process chain. Process windows, repeatability, safety, and resulting material performance require experimental qualification."
+      subtitle="Proposed process. Operating ranges, repeatability, safety and performance still need experimental qualification."
     >
       <div
         className="grid gap-7 lg:grid-cols-[.72fr_1.28fr]"
@@ -1526,7 +1520,7 @@ function ApplicationsSection() {
       id="apps"
       eyebrow="Applications — Claims 19–25"
       title="From Material System to Device Architecture"
-      subtitle="Each application is a claimed device concept with a distinct load, environment, and sensing or energy role. None is represented here as a fielded product."
+      subtitle="Claimed device concepts, not fielded products."
     >
       <div
         className="grid gap-7 lg:grid-cols-[1.12fr_.88fr]"
@@ -1695,7 +1689,7 @@ function PatentsSection() {
       id="ip"
       eyebrow="Intellectual Property"
       title="25 Claims, Patent Pending"
-      subtitle="Expand each category to read the provisional application's claims. A filed claim is not evidence of achieved performance."
+      subtitle="Provisional filing. A filed claim is not evidence of achieved performance."
     >
       {/* Patent cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-8">

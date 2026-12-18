@@ -21,7 +21,7 @@ const chapters = [
     title: "From fiber to architecture",
     alt: "Faceted crystalline forms above a stylized carbon matrix",
     caption: "Concept illustration · Not an observed composite microstructure.",
-    copy: "The application proposes a hemp-derived carbon matrix and functional crystalline phases. The illustrated architecture is a design interpretation, not microscopy or a prediction of its actual structure.",
+    copy: "Proposed hemp-derived carbon matrix with functional crystalline phases.",
     href: "#comp",
     action: "Explore the material architecture",
   },
@@ -33,7 +33,7 @@ const chapters = [
     alt: "Exploded conceptual composite panel with signal paths",
     caption:
       "Concept illustration · Not measured output or a validated device.",
-    copy: "The research investigates energy harvesting and sensing within a composite system. The proposed inputs, conversion mechanisms and readout require controlled experiments and a measured energy budget.",
+    copy: "The proposed energy harvesting and sensing need controlled tests and a measured energy budget.",
     href: "#energy",
     action: "Explore the proposed mechanisms",
   },
@@ -44,7 +44,7 @@ const chapters = [
     title: "From material to environment",
     alt: "Imagined Nu Ta Meri skyline, bridge and sensing locations",
     caption: "Speculative environment · Not a deployed city or sensor network.",
-    copy: "Nu Ta Meri is an envisioned future environment. Floor tiles, wearables and infrastructure monitoring are proposed use cases; field readiness depends on material, device and deployment validation.",
+    copy: "Proposed for Nu Ta Meri: floor tiles, wearables and infrastructure monitoring. Field readiness depends on material, device and deployment validation.",
     href: "#apps",
     action: "Explore the application hypotheses",
   },
@@ -140,11 +140,7 @@ export default function MatterFilm() {
         <div>
           <p>01 — 02 &nbsp; / &nbsp; Material studies</p>
           <h2 id="lens-title">Where does the fiber end?</h2>
-          <p>
-            Slide from the weave to the cut edge. The gold thread becomes a line
-            between layers. The research question is whether a layer could sense
-            strain as the material bends.
-          </p>
+          <p>Could one layer sense strain as the material bends?</p>
           <a href="#comp">Study the proposed structure ↓</a>
         </div>
         <figure>
@@ -199,9 +195,8 @@ export default function MatterFilm() {
             <small>From fiber to section</small>
             <h2>Look at the cut edge.</h2>
             <p>
-              The drawing follows a single strand. Under the lens, the question
-              changes. How evenly does the crystalline phase meet the carbon,
-              and does that contact survive repeated loading?
+              How evenly does the crystalline phase meet the carbon, and does
+              that contact survive repeated loading?
             </p>
           </div>
         </div>
