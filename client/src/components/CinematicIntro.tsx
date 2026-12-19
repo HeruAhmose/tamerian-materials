@@ -158,6 +158,7 @@ export default function CinematicIntro({
     () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
   const onCompleteRef = useRef(onComplete);
+  const introDialogRef = useRef<HTMLDivElement>(null);
   const skipButtonRef = useRef<HTMLButtonElement>(null);
   const continueButtonRef = useRef<HTMLButtonElement>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -249,7 +250,11 @@ export default function CinematicIntro({
   useEffect(() => {
     if (!show) return;
 
+    const introDialog = introDialogRef.current;
+    if (!introDialog) return;
+
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       if (event.key === "Tab") {
         const first = skipButtonRef.current;
         const last = continueButtonRef.current;
@@ -271,16 +276,17 @@ export default function CinematicIntro({
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    // An independent native dialog (such as the World Portal) must own
+    // its keyboard input. Intro shortcuts only apply inside this surface.
+    introDialog.addEventListener("keydown", handleKeyDown);
+    return () => introDialog.removeEventListener("keydown", handleKeyDown);
   }, [advance, completeIntro, show]);
 
   return (
     <AnimatePresence>
       {show && (
         <motion.div
+          ref={introDialogRef}
           className="fixed inset-0 flex items-center justify-center"
           style={{ zIndex: 9999, background: "#030308" }}
           role="dialog"
