@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { IMAGES } from "@/lib/data";
 
 const inputs = [
@@ -7,23 +7,124 @@ const inputs = [
     path: "Stress → quartz and tourmaline → electrical response",
     test: "Compare the electrical response with a control specimen under the same mechanical loading.",
     color: "#87e1d4",
-    line: "M12 50H30L38 26L49 72L59 42L68 50H88",
+    probe: "Mechanical load",
   },
   {
     label: "Temperature difference",
     path: "Temperature gradient → carbon–crystal interface → electrical response",
     test: "Measure both temperatures and isolate the response from other sources of voltage.",
     color: "#efc784",
-    line: "M12 66H31L67 34H88",
+    probe: "Thermal gradient",
   },
   {
     label: "Magnetic–thermal coupling",
     path: "Temperature gradient → magnetic phase → candidate spin-related response",
     test: "Compare specimens with and without the magnetic phase under matching test conditions.",
     color: "#cdb7ff",
-    line: "M12 49C22 14 33 14 41 49S61 85 69 49S81 24 88 49",
+    probe: "Magnetic phase + gradient",
   },
 ] as const;
+
+function BenchDiagram({ mode }: { mode: number }) {
+  const id = useId();
+  const { color, probe } = inputs[mode];
+  return (
+    <svg
+      role="img"
+      aria-label={`${probe}: compare the proposed composite against a control, with the same input and electrical readout. Test layout, not measured data.`}
+      data-material-bench={mode}
+      viewBox="0 0 600 400"
+      className="absolute inset-0 h-full w-full bg-[#07161b]/95"
+    >
+      <defs>
+        <pattern id={id} width="26" height="26" patternUnits="userSpaceOnUse">
+          <path
+            d="M0 26V0H26"
+            fill="none"
+            stroke="#579193"
+            strokeOpacity=".22"
+          />
+        </pattern>
+      </defs>
+      <path d="M0 0H600V400H0Z" fill={`url(#${id})`} />
+      <g fill="#d6eee9" fontFamily="monospace" fontSize="19">
+        <text x="34" y="45" fill={color}>
+          {probe}
+        </text>
+        <text x="34" y="375" fill="#b3c9c9">
+          SCHEMATIC TEST LAYOUT
+        </text>
+      </g>
+      <path
+        d="M120 111V280M120 153H170M120 280H170"
+        fill="none"
+        stroke={color}
+        strokeWidth="3"
+      />
+      <g stroke={color} strokeWidth="3" fill="none">
+        {mode === 0 && (
+          <path d="M91 74H148V100H91ZM120 100V129M109 120L120 131L131 120" />
+        )}
+        {mode === 1 && <path d="M89 91H151M89 102H142M89 113H133M89 124H124" />}
+        {mode === 2 && (
+          <path d="M99 127V91A21 21 0 0 1 141 91V127M108 127V92A12 12 0 0 1 132 92V127M108 107H132" />
+        )}
+      </g>
+      {[
+        { y: 140, label: "PROPOSED COMPOSITE" },
+        { y: 267, label: "CONTROL" },
+      ].map(({ y, label }, i) => (
+        <g key={label}>
+          <path
+            d={`M170 ${y}h166l22 13-22 13H170Z`}
+            fill={i === 0 ? "#23494b" : "#193139"}
+            stroke={i === 0 ? color : "#9bb3b3"}
+            strokeWidth="2"
+          />
+          <path
+            d={`M184 ${y + 9}h131M184 ${y + 17}h131`}
+            stroke={i === 0 ? color : "#7a9999"}
+            strokeOpacity=".63"
+          />
+          <text
+            x="173"
+            y={y + 52}
+            fill="#d6eee9"
+            fontFamily="monospace"
+            fontSize="15"
+          >
+            {label}
+          </text>
+          <path
+            d={`M358 ${y + 13}H408V${y + 4}H450`}
+            fill="none"
+            stroke={i === 0 ? color : "#a0bcbc"}
+            strokeWidth="2"
+          />
+          <rect
+            x="450"
+            y={y - 20}
+            width="102"
+            height="57"
+            rx="5"
+            fill="#12282e"
+            stroke="#90b8b8"
+          />
+          <text
+            x="501"
+            y={y + 12}
+            textAnchor="middle"
+            fill="#e0efed"
+            fontFamily="monospace"
+            fontSize="14"
+          >
+            READOUT
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 export function EnergyOpening() {
   const [selected, setSelected] = useState<number | null>(null);
@@ -39,20 +140,7 @@ export function EnergyOpening() {
             loading="lazy"
             className="absolute inset-0 h-full w-full object-cover opacity-70"
           />
-          {active && (
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 100 100"
-              className="absolute inset-0 h-full w-full bg-black/65"
-            >
-              <path
-                d={active.line}
-                stroke={active.color}
-                strokeWidth="1.75"
-                fill="none"
-              />
-            </svg>
-          )}
+          {selected !== null && <BenchDiagram mode={selected} />}
         </div>
         <div className="p-5 md:p-8">
           <p className="font-mono text-xs tracking-widest text-[#efc784]">
@@ -99,8 +187,8 @@ export function EnergyOpening() {
         </div>
       </div>
       <figcaption className="border-t border-[#e5b873]/30 px-5 py-3 text-xs text-[#e7d5b5]">
-        Concept diagram and schematic gestures · not measured signals or device
-        output
+        Concept artwork and proposed test layout · not measured signals or
+        device output
       </figcaption>
     </figure>
   );
