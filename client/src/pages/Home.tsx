@@ -7,7 +7,6 @@
  * ═══════════════════════════════════════════════════════════════
  */
 
-import { isFreshMaterialsPortalArrival } from "@/lib/worldPortalArrival";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useSound } from "@/contexts/SoundContext";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -2107,12 +2106,9 @@ function ImageDivider({ src, alt }: { src: string; alt: string }) {
 // MAIN HOME COMPONENT
 // ═══════════════════════════════════════════════════════════════
 export default function Home() {
-  const [directChapterArrival] = useState(() =>
-    [`#${FILAMENT_STUDY_ID}`, "#energy", "#quantum"].includes(
-      window.location.hash
-    )
+  const [directChapterArrival] = useState(
+    () => window.location.pathname !== "/" || Boolean(window.location.hash)
   );
-  const [portalArrival] = useState(isFreshMaterialsPortalArrival);
   const [introComplete, setIntroComplete] = useState(directChapterArrival);
   const [modalCard, setModalCard] = useState<number | null>(null);
   const [introReplay, setIntroReplay] = useState(0);
@@ -2171,11 +2167,7 @@ export default function Home() {
     <div className="relative" style={{ background: "var(--void)" }}>
       {/* Cinematic intro */}
       {(!directChapterArrival || introReplay > 0) && (
-        <CinematicIntro
-          key={introReplay}
-          replay={portalArrival || introReplay > 0}
-          onComplete={handleIntroComplete}
-        />
+        <CinematicIntro key={introReplay} onComplete={handleIntroComplete} />
       )}
 
       {/* Background layers */}
