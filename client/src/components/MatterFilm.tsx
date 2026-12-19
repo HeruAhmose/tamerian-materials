@@ -51,7 +51,11 @@ const chapters = [
   },
 ] as const;
 
-export default function MatterFilm() {
+export default function MatterFilm({
+  onReplayIntro,
+}: {
+  onReplayIntro?: (trigger: HTMLButtonElement) => void;
+}) {
   const { play } = useSound();
   const origin = chapters[0];
   const [split, setSplit] = useState(46);
@@ -158,6 +162,15 @@ export default function MatterFilm() {
             >
               View All 25 Claims →
             </a>
+            {onReplayIntro && (
+              <button
+                type="button"
+                onClick={event => onReplayIntro(event.currentTarget)}
+                className="inline-flex min-h-11 items-center px-3 py-2 text-sm text-[#f0e8d8] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                Replay original opening
+              </button>
+            )}
           </div>
         </div>
       </section>
