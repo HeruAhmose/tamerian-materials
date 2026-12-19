@@ -194,6 +194,75 @@ export function EnergyOpening() {
   );
 }
 
+const evidenceRecord = [
+  {
+    name: "Identified specimen",
+    note: "Which specimen the reading refers to.",
+    glyph: "M9 16l7-4 7 4-7 5zm0 0v6l7 4 7-4v-6m-7 5v5",
+  },
+  {
+    name: "Control",
+    note: "What the result was compared against.",
+    glyph: "M9 10h14v13H9zm7 0v13m-4-8h2m4 3h2",
+  },
+  {
+    name: "Readout conditions",
+    note: "The context recorded with the measurement.",
+    glyph: "M9 12h14M9 17h14M9 22h14m-9-12v4m5 1v4m-7 1v4",
+  },
+  {
+    name: "Uncertainty",
+    note: "How precise the reported result is.",
+    glyph: "M8 16h16M8 12v8m16-8v8m-8-6v4",
+  },
+] as const;
+
+function EvidenceRecord() {
+  return (
+    <div
+      data-evidence-record
+      className="mb-4 rounded-lg border border-[#bc9bdc]/35 bg-[#100e1a] p-3 sm:p-4"
+    >
+      <p className="mb-3 text-xs font-semibold tracking-widest text-[#e0c5ff]">
+        Anatomy of an evidence record
+      </p>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {evidenceRecord.map(({ name, note, glyph }) => (
+          <li
+            key={name}
+            className="flex items-start gap-2 rounded border border-white/10 px-2 py-2"
+          >
+            <svg
+              viewBox="0 0 32 32"
+              aria-hidden="true"
+              className="h-8 w-8 shrink-0 text-[#d5b8f4]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.35"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="3" y="3" width="26" height="26" rx="4" opacity=".34" />
+              <path d={glyph} />
+            </svg>
+            <div>
+              <span className="block text-sm font-semibold text-[#fff2e9]">
+                {name}
+              </span>
+              <span className="block text-xs leading-relaxed text-[#e7dfec]">
+                {note}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs text-[#e0c5ff]">
+        Record outline only · no readings shown
+      </p>
+    </div>
+  );
+}
+
 export function QuantumOpening() {
   return (
     <figure className="overflow-hidden border border-[#bc9bdc]/35 bg-[#171422]">
@@ -219,6 +288,7 @@ export function QuantumOpening() {
             identified specimen, a control, the conditions of the readout, and
             an uncertainty estimate. The illustration provides none of those.
           </p>
+          <EvidenceRecord />
         </details>
       </div>
       <figcaption className="border-t border-[#bc9bdc]/35 px-5 py-3 text-xs text-[#e7dfec]">
