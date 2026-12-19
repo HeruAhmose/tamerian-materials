@@ -61,6 +61,21 @@ class CDP {
   }
 }
 
+async function reloadAndWaitForHome(cdp, keyOperation) {
+  const initialDocument = await cdp.eval("performance.timeOrigin");
+  await cdp.eval(`${keyOperation}; location.reload(); true`);
+  for (let i = 0; i < 80; i++) {
+    if (
+      await cdp.eval(
+        `performance.timeOrigin !== ${initialDocument} && !!document.querySelector('[data-tamerian-sound]')`
+      )
+    )
+      return;
+    await sleep(125);
+  }
+  throw new Error("home controls did not mount after reload");
+}
+
 async function movePointerToHoverEnabledNavigation(cdp) {
   const point = await cdp.eval(`(() => {
     const element = document.querySelector('nav a[href="#tech"]');
@@ -125,29 +140,45 @@ try {
     mobile: false,
   });
   await cdp.send("Page.navigate", { url: BASE });
-  await sleep(650);
-  const introProbe = await cdp.eval(`(() => ({
-    intro: !!document.querySelector('[aria-label="Tamerian cinematic introduction"]'),
-    audio: window.__tmAudioProbe,
-    raf: window.__tmMotionProbe.callbacks
-  }))()`);
-  await sleep(300);
-  const introRafAfter = await cdp.eval(`window.__tmMotionProbe.callbacks`);
+  const readIntro = () =>
+    cdp.eval(`(() => ({
+      url: location.href,
+      intro: !!document.querySelector('[aria-label="Tamerian cinematic introduction"]'),
+      audio: window.__tmAudioProbe,
+      raf: window.__tmMotionProbe?.callbacks
+    }))()`);
+  // Page.navigate acknowledges navigation, not React hydration or dialog mount.
+  // Keep the gesture-free interval, but measure animation only once the intro exists.
+  let introProbe;
+  for (let i = 0; i < 80; i++) {
+    introProbe = await readIntro();
+    if (introProbe.url === BASE && introProbe.intro) break;
+    await sleep(125);
+  }
+  if (!introProbe?.intro || introProbe.url !== BASE) {
+    throw new Error(`intro did not mount: ${JSON.stringify(introProbe)}`);
+  }
+  await sleep(950);
+  const introAfter = await readIntro();
+  const introRafAfter = introAfter.raf;
   if (
     !introProbe.intro ||
     introProbe.audio.contexts !== 0 ||
     introProbe.audio.oscillators !== 0 ||
-    introRafAfter <= introProbe.raf
+    !introAfter.intro ||
+    introAfter.audio.contexts !== 0 ||
+    introAfter.audio.oscillators !== 0 ||
+    !(introRafAfter > introProbe.raf)
   ) {
     throw new Error(
-      `intro consent/motion contract failed ${JSON.stringify({ introProbe, introRafAfter })}`
+      `intro consent/motion contract failed ${JSON.stringify({ introProbe, introAfter })}`
     );
   }
 
-  await cdp.eval(
-    `sessionStorage.setItem('tamerian-intro-complete-v1','true'); location.reload(); true`
+  await reloadAndWaitForHome(
+    cdp,
+    `sessionStorage.setItem('tamerian-intro-complete-v1','true')`
   );
-  await sleep(1400);
 
   async function verifyFilm(viewport, width, height) {
     const ids = ["origin", "transformation", "function", "application"];
@@ -400,10 +431,10 @@ try {
   await cdp.send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
   });
-  await cdp.eval(
-    `sessionStorage.removeItem('tamerian-intro-complete-v1'); location.reload(); true`
+  await reloadAndWaitForHome(
+    cdp,
+    `sessionStorage.removeItem('tamerian-intro-complete-v1')`
   );
-  await sleep(1200);
   const reduced = await cdp.eval(`(() => ({
     media: matchMedia('(prefers-reduced-motion: reduce)').matches,
     remembered: sessionStorage.getItem('tamerian-intro-complete-v1'),
