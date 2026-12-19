@@ -1,0 +1,44 @@
+[
+  {
+    "path": "images/tamerian/cinematic/01-origin-concept-r19.webp",
+    "kind": "concept-source-raster",
+    "pixels": [1672, 941],
+    "sha256": "beb9514057bc840a40fa2028ea27ee7977d9e06666f482a2c8e77116adbf08bd"
+  },
+  {
+    "path": "studio/filament.webp",
+    "kind": "concept-source-raster",
+    "pixels": [1672, 941],
+    "sha256": "6ebaf39654962299d436733ab8003b8e21f595735473b2cecadabacd1a8a3ad6"
+  },
+  {
+    "path": "studio/tamerian.webp",
+    "kind": "concept-source-raster",
+    "pixels": [1672, 941],
+    "sha256": "948dbbbf66f59a643cd32d8820a3acad3a505422594f6e0102796124e8fc49d2"
+  },
+  {
+    "path": "studio/filament-uhd.webp",
+    "kind": "concept-uhd-unverified-source",
+    "pixels": [3840, 2160],
+    "sha256": "fee1d3b7bc6d66fe97aa777db8e05655e83cfb4639d4d2cea49a563c27425968"
+  },
+  {
+    "path": "studio/tamerian-uhd.webp",
+    "kind": "concept-uhd-unverified-source",
+    "pixels": [3840, 2160],
+    "sha256": "29fb2db291a22209dedd0e47ba71ed866e6fe2c730fe9e51775204bb1cfd3dc6"
+  },
+  {
+    "path": "studio/interrupted-seam-480.webp",
+    "kind": "render-delivery-derivative",
+    "pixels": [480, 270],
+    "sha256": "c7dd251f1e3eacfe08e9a0b502fd69d4e045e6b91c2472f75fc44d1c1488a7c2"
+  },
+  {
+    "path": "studio/interrupted-seam-768.webp",
+    "kind": "render-delivery-derivative",
+    "pixels": [768, 432],
+    "sha256": "d215ff0b0b288f7c9d606c6d3d35cd1b5b06af1fadd32f279ec96c5e38283087"
+  }
+]
