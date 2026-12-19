@@ -32,7 +32,9 @@ const required = [
   "Room-Temperature Coherence Hypothesis",
   "they do not validate the integrated Tamerian composite",
   "Skip intro",
-  "Click or press → to advance",
+  "Next scene →",
+  "Pause playback",
+  "Resume playback",
   "Operating under §508(c)(1)(A) · no IRS determination represented",
   "https://heruahmose.github.io/QueenCalifia-CyberAI/",
 ];
