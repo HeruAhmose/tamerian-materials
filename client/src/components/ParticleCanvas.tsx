@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { sizeViewportCanvas } from "@/lib/viewportCanvas";
 
 interface Particle {
   x: number;
@@ -27,12 +28,17 @@ export default function ParticleCanvas() {
       h = 0;
     let particles: Particle[] = [];
     let animId: number;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const hues = [174, 268, 43, 330];
 
     function resize() {
-      w = c!.width = window.innerWidth;
-      h = c!.height = window.innerHeight;
-      makeParticles();
+      if (preference.matches) return;
+      const size = sizeViewportCanvas(c!, ctx!);
+      if (w !== size.width || h !== size.height) {
+        w = size.width;
+        h = size.height;
+        makeParticles();
+      }
     }
 
     function makeParticles() {
@@ -126,12 +132,23 @@ export default function ParticleCanvas() {
       mouse.current = { x: e.clientX, y: e.clientY };
     };
 
-    resize();
-    draw();
+    const syncMotion = () => {
+      cancelAnimationFrame(animId);
+      if (preference.matches) {
+        c.width = 1;
+        c.height = 1;
+        return;
+      }
+      resize();
+      draw();
+    };
+    syncMotion();
+    preference.addEventListener("change", syncMotion);
     window.addEventListener("resize", resize);
     window.addEventListener("mousemove", onMouseMove, { passive: true });
 
     return () => {
+      preference.removeEventListener("change", syncMotion);
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMouseMove);
       cancelAnimationFrame(animId);
@@ -141,7 +158,8 @@ export default function ParticleCanvas() {
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none"
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 h-screen w-screen motion-reduce:hidden"
       style={{ zIndex: 0 }}
     />
   );
