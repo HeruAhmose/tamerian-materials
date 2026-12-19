@@ -175,6 +175,54 @@ try {
     );
   }
 
+  // The unconsumed intro is still mounted underneath the native World Portal.
+  let portalReady = false;
+  for (let i = 0; i < 35; i++) {
+    portalReady = await cdp.eval(`(() => {
+      const launch = document.querySelector('.trai-v5-launcher');
+      if (!launch) return false;
+      launch.focus();
+      launch.click();
+      return !!document.querySelector('dialog.trai-v5-dialog[open]');
+    })()`);
+    if (portalReady) break;
+    await sleep(60);
+  }
+  if (!portalReady) throw new Error("World Portal did not open over the intro");
+
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  });
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  });
+  await sleep(100);
+  const overlayFocus = await cdp.eval(`(() => ({
+    portalClosed: !document.querySelector('dialog.trai-v5-dialog[open]'),
+    introStillOpen: !!document.querySelector('[aria-label="Tamerian cinematic introduction"]'),
+    introConsumed: sessionStorage.getItem('tamerian-intro-complete-v1') === 'true',
+    returnedFocus: document.activeElement?.matches('.trai-v5-launcher'),
+    silent: window.__tmAudioProbe.contexts === 0 && window.__tmAudioProbe.oscillators === 0,
+  }))()`);
+  if (
+    !overlayFocus.portalClosed ||
+    !overlayFocus.introStillOpen ||
+    overlayFocus.introConsumed ||
+    !overlayFocus.returnedFocus ||
+    !overlayFocus.silent
+  ) {
+    throw new Error(
+      `Portal Escape must not dismiss the intro: ${JSON.stringify(overlayFocus)}`
+    );
+  }
+  console.log("TAMERIAN_INTRO_PORTAL_ESCAPE=PASS");
+
   await reloadAndWaitForHome(
     cdp,
     `sessionStorage.setItem('tamerian-intro-complete-v1','true')`
