@@ -446,7 +446,7 @@ function CompositionSection() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#45e8d8]/80">
-                  MATERIAL ATLAS /// INTERACTIVE PHASE MAP
+                  MATERIAL ATLAS / COMPOSITE CROSS-SECTION
                 </p>
                 <h3 className="mt-2 font-serif text-2xl font-semibold text-white md:text-3xl">
                   {selected?.n}
@@ -457,65 +457,125 @@ function CompositionSection() {
               </div>
             </div>
 
-            <div className="relative mx-auto mt-8 aspect-square w-full max-w-[30rem]">
-              <motion.div
-                className="absolute inset-[8%] rounded-full border border-[#45e8d8]/18"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 38, repeat: Infinity, ease: "linear" }}
-              />
-              <motion.div
-                className="absolute inset-[18%] rounded-full border border-[#a485ff]/18"
-                animate={{ rotate: -360 }}
-                transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-              />
-              <motion.div
-                className="absolute inset-[30%] rounded-full border border-[#e8c44a]/18"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
-              />
-              <div className="absolute inset-[39%] rounded-full bg-[radial-gradient(circle,#fff_0_2%,#45e8d8_4%,rgba(69,232,216,.18)_24%,transparent_70%)] shadow-[0_0_80px_rgba(69,232,216,.22)]" />
-              {COMPOSITION.map((item, index) => {
-                const angle =
-                  (index / COMPOSITION.length) * Math.PI * 2 - Math.PI / 2;
-                const radius = 39;
-                const x = 50 + Math.cos(angle) * radius;
-                const y = 50 + Math.sin(angle) * radius;
-                const chosen = item.m === active;
-                return (
-                  <motion.button
-                    key={item.m}
-                    type="button"
-                    aria-pressed={chosen}
-                    onClick={() => {
-                      setActive(item.m);
-                      playSound("click");
-                    }}
-                    className="absolute flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border font-mono text-xs font-bold uppercase backdrop-blur-md md:h-16 md:w-16"
-                    style={{
-                      left: `${x}%`,
-                      top: `${y}%`,
-                      borderColor: chosen
-                        ? "rgba(69,232,216,.75)"
-                        : "rgba(255,255,255,.14)",
-                      background: chosen
-                        ? "radial-gradient(circle,rgba(69,232,216,.22),rgba(6,10,16,.9))"
-                        : "rgba(5,8,13,.78)",
-                      color: chosen ? "#bffaf3" : "rgba(255,255,255,.58)",
-                      boxShadow: chosen
-                        ? "0 0 34px rgba(69,232,216,.28)"
-                        : undefined,
-                    }}
-                    animate={chosen ? { scale: [1, 1.08, 1] } : { scale: 1 }}
-                    transition={{
-                      duration: 1.8,
-                      repeat: chosen ? Infinity : 0,
-                    }}
+            <div className="relative mx-auto mt-6 w-full max-w-[34rem]">
+              <svg
+                viewBox="0 0 480 336"
+                role="img"
+                aria-label={`Conceptual cross-section highlighting ${selected.n}; not to scale`}
+                className="w-full"
+              >
+                <defs>
+                  <linearGradient id="comp-slab" x2="0" y2="1">
+                    <stop stopColor="#254750" />
+                    <stop offset="1" stopColor="#080e15" />
+                  </linearGradient>
+                  <pattern
+                    id="comp-fiber"
+                    width="25"
+                    height="11"
+                    patternUnits="userSpaceOnUse"
+                    patternTransform="rotate(-12)"
                   >
-                    {item.m}
-                  </motion.button>
-                );
-              })}
-              <div className="pointer-events-none absolute inset-[4%] rounded-full bg-[repeating-conic-gradient(from_0deg,transparent_0_13deg,rgba(255,255,255,.025)_14deg_15deg,transparent_16deg_30deg)] opacity-70" />
+                    <path
+                      d="M0 1H25M0 5H25M0 8H25"
+                      stroke="#d3b79e"
+                      strokeOpacity=".54"
+                      strokeWidth="1"
+                    />
+                  </pattern>
+                  <pattern
+                    id="comp-grid"
+                    width="24"
+                    height="24"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <path
+                      d="M24 0H0V24"
+                      fill="none"
+                      stroke="#75c8cb"
+                      strokeOpacity=".15"
+                    />
+                  </pattern>
+                </defs>
+                <path d="M0 0H480V336H0Z" fill="url(#comp-grid)" />
+                <path
+                  d="M79 180L288 113L408 166L204 237Z"
+                  fill="url(#comp-slab)"
+                  stroke="#86b9c0"
+                />
+                <path
+                  d="M79 180L204 237V282L79 225ZM204 237L408 166V210L204 282Z"
+                  fill="#0f1e27"
+                  stroke="#86b9c0"
+                />
+                <path
+                  d="M79 180L204 237V282L79 225ZM204 237L408 166V210L204 282Z"
+                  fill="url(#comp-fiber)"
+                  opacity={active === "q" ? 1 : 0.25}
+                  className="motion-safe:transition-opacity"
+                />
+                <g
+                  stroke="#79ede3"
+                  fill="#1b6067"
+                  opacity={active === "t" ? 1 : 0.28}
+                  className="motion-safe:transition-opacity"
+                >
+                  <path d="M140 172L158 133L179 127L200 149L187 178L166 186Z M240 170L264 116L290 108L316 135L302 169L269 182Z M286 202L302 175L326 168L346 185L323 208L302 215Z" />
+                  <path
+                    d="M158 133L173 153L200 149M173 153L166 186M264 116L278 141L316 135M278 141L269 182M302 175L311 192L346 185M311 192L302 215"
+                    fill="none"
+                  />
+                </g>
+                <g
+                  stroke="#c9aaff"
+                  strokeWidth="2"
+                  fill="#534589"
+                  opacity={active === "m" ? 1 : 0.25}
+                  className="motion-safe:transition-opacity"
+                >
+                  <path d="M201 167L207 106L218 96L231 106L225 166L214 174ZM341 164L345 116L355 105L366 117L362 165L350 174Z" />
+                </g>
+                <g
+                  fill="#ffcc70"
+                  opacity={active === "p" ? 1 : 0.24}
+                  className="motion-safe:transition-opacity"
+                >
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => (
+                    <circle
+                      key={i}
+                      cx={133 + i * 14}
+                      cy={201 + i * 1.5 - (i % 3) * 5}
+                      r={i % 2 === 0 ? 4 : 2.5}
+                    />
+                  ))}
+                </g>
+                <g
+                  stroke="#ff98c9"
+                  strokeWidth="2"
+                  fill="#fff3f9"
+                  opacity={active === "c" ? 1 : 0.2}
+                  className="motion-safe:transition-opacity"
+                >
+                  <circle cx="280" cy="144" r="5" />
+                  <circle cx="289" cy="153" r="3" />
+                  <circle cx="315" cy="193" r="4" />
+                </g>
+                <path
+                  d="M63 290H419M63 285V295M419 285V295"
+                  stroke="#698b94"
+                  strokeWidth="1"
+                />
+                <text
+                  x="240"
+                  y="315"
+                  textAnchor="middle"
+                  fill="#b7cfd0"
+                  fontSize="12"
+                  letterSpacing="2"
+                >
+                  SCHEMATIC SECTION · NOT TO SCALE
+                </text>
+              </svg>
             </div>
 
             <motion.div
@@ -577,9 +637,6 @@ function CompositionSection() {
                           {item.p}
                         </span>
                       </div>
-                      <p className="mt-2 text-sm leading-relaxed text-white/58">
-                        {item.d}
-                      </p>
                     </div>
                   </div>
                 </motion.button>
