@@ -7,6 +7,7 @@
  * ═══════════════════════════════════════════════════════════════
  */
 
+import { isFreshMaterialsPortalArrival } from "@/lib/worldPortalArrival";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useSound } from "@/contexts/SoundContext";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -2111,6 +2112,7 @@ export default function Home() {
       window.location.hash
     )
   );
+  const [portalArrival] = useState(isFreshMaterialsPortalArrival);
   const [introComplete, setIntroComplete] = useState(directChapterArrival);
   const [modalCard, setModalCard] = useState<number | null>(null);
   const [introReplay, setIntroReplay] = useState(0);
@@ -2171,7 +2173,7 @@ export default function Home() {
       {(!directChapterArrival || introReplay > 0) && (
         <CinematicIntro
           key={introReplay}
-          replay={introReplay > 0}
+          replay={portalArrival || introReplay > 0}
           onComplete={handleIntroComplete}
         />
       )}
