@@ -25,6 +25,10 @@ import ScrollToTop from "@/components/ScrollToTop";
 import SoundToggle from "@/components/SoundToggle";
 import TiltCard from "@/components/TiltCard";
 import MatterFilm, { FILAMENT_STUDY_ID } from "@/components/MatterFilm";
+import {
+  EnergyOpening,
+  QuantumOpening,
+} from "@/components/MaterialsChapterOpenings";
 import FloatingElements from "@/components/FloatingElements";
 import TypewriterText from "@/components/TypewriterText";
 import AnimatedCounter from "@/components/AnimatedCounter";
@@ -600,38 +604,7 @@ function EnergySection() {
     >
       <FloatingElements count={4} color="#e8c44a" type="dot" />
 
-      {/* Cinematic image with parallax */}
-      <motion.div
-        className="relative w-full h-48 md:h-72 mt-6 mb-8 overflow-hidden"
-        initial={{ opacity: 0, scale: 1.05 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 1.2 }}
-      >
-        <motion.img
-          src={IMAGES.energy}
-          alt="Energy harvesting concept illustration"
-          className="w-full h-full object-cover"
-          style={{ opacity: 0.4 }}
-          whileInView={{ scale: [1.05, 1] }}
-          viewport={{ once: true }}
-          transition={{ duration: 2 }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(to right, var(--carbon), transparent 30%, transparent 70%, var(--carbon))",
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(to bottom, var(--carbon), transparent 20%, transparent 80%, var(--carbon))",
-          }}
-        />
-      </motion.div>
+      <EnergyOpening />
 
       {/* Three mechanism cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
@@ -1356,78 +1329,7 @@ function QuantumSection() {
     >
       <FloatingElements count={6} color="#ff7eb6" type="ring" />
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-10 mt-8 items-center">
-        {/* Quantum image */}
-        <motion.div
-          className="relative overflow-hidden aspect-square max-w-[440px]"
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1 }}
-        >
-          <motion.img
-            src={IMAGES.quantum}
-            alt="Rare-earth sensing hypothesis illustration"
-            className="w-full h-full object-cover"
-            style={{ opacity: 0.7 }}
-            whileInView={{ scale: [1.05, 1] }}
-            viewport={{ once: true }}
-            transition={{ duration: 2 }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle at center, transparent 25%, var(--void) 100%)",
-            }}
-          />
-          {/* Floating labels with pulse */}
-          {[
-            { label: "Eu³⁺", top: "18%", left: "22%", color: "#ff7eb6" },
-            { label: "Nd³⁺", top: "32%", left: "68%", color: "#a485ff" },
-            { label: "Er³⁺", top: "58%", left: "38%", color: "#45e8d8" },
-            {
-              label: "T₂ hypothesis >500ns",
-              top: "76%",
-              left: "48%",
-              color: "#e8c44a",
-            },
-          ].map((item, i) => (
-            <motion.div
-              key={i}
-              className="absolute text-[0.6rem] font-semibold tracking-[0.1em] uppercase px-2.5 py-1"
-              style={{
-                top: item.top,
-                left: item.left,
-                fontFamily: "'JetBrains Mono', monospace",
-                color: item.color,
-                border: `1px solid ${item.color}40`,
-                background: `${item.color}0c`,
-                backdropFilter: "blur(4px)",
-              }}
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{
-                delay: 0.4 + i * 0.15,
-                type: "spring",
-                stiffness: 200,
-              }}
-              whileHover={{
-                scale: 1.15,
-                boxShadow: `0 0 20px ${item.color}30`,
-              }}
-            >
-              {item.label}
-              {/* Pulse ring */}
-              <motion.span
-                className="absolute inset-0 rounded-sm"
-                style={{ border: `1px solid ${item.color}` }}
-                animate={{ opacity: [0.4, 0, 0.4], scale: [1, 1.3, 1] }}
-                transition={{ duration: 2, repeat: Infinity, delay: i * 0.5 }}
-              />
-            </motion.div>
-          ))}
-        </motion.div>
+        <QuantumOpening />
 
         {/* Content */}
         <div>
@@ -2147,10 +2049,12 @@ function ImageDivider({ src, alt }: { src: string; alt: string }) {
 // MAIN HOME COMPONENT
 // ═══════════════════════════════════════════════════════════════
 export default function Home() {
-  const [directFilamentArrival] = useState(
-    () => window.location.hash === `#${FILAMENT_STUDY_ID}`
+  const [directChapterArrival] = useState(() =>
+    [`#${FILAMENT_STUDY_ID}`, "#energy", "#quantum"].includes(
+      window.location.hash
+    )
   );
-  const [introComplete, setIntroComplete] = useState(directFilamentArrival);
+  const [introComplete, setIntroComplete] = useState(directChapterArrival);
   const [modalCard, setModalCard] = useState<number | null>(null);
   const [introReplay, setIntroReplay] = useState(0);
   const replayTrigger = useRef<HTMLButtonElement | null>(null);
@@ -2167,6 +2071,22 @@ export default function Home() {
     }
   }, []);
 
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!directChapterArrival || !["#energy", "#quantum"].includes(hash))
+      return;
+    const frame = window.requestAnimationFrame(() => {
+      const chapter = document.getElementById(hash.slice(1));
+      chapter?.scrollIntoView({ block: "start", behavior: "instant" });
+      const heading = chapter?.querySelector("h2");
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [directChapterArrival]);
+
   // Initialize GSAP ScrollTrigger refresh after intro
   useEffect(() => {
     if (introComplete) {
@@ -2179,7 +2099,7 @@ export default function Home() {
   return (
     <div className="relative" style={{ background: "var(--void)" }}>
       {/* Cinematic intro */}
-      {(!directFilamentArrival || introReplay > 0) && (
+      {(!directChapterArrival || introReplay > 0) && (
         <CinematicIntro
           key={introReplay}
           replay={introReplay > 0}
