@@ -7,9 +7,9 @@
  * ═══════════════════════════════════════════════════════════════
  */
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useSound } from "@/contexts/SoundContext";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CinematicIntro from "@/components/CinematicIntro";
@@ -2152,9 +2152,19 @@ export default function Home() {
   );
   const [introComplete, setIntroComplete] = useState(directFilamentArrival);
   const [modalCard, setModalCard] = useState<number | null>(null);
+  const [introReplay, setIntroReplay] = useState(0);
+  const replayTrigger = useRef<HTMLButtonElement | null>(null);
+  const reducedMotion = useReducedMotion();
 
   const handleIntroComplete = useCallback(() => {
     setIntroComplete(true);
+    if (replayTrigger.current) {
+      const trigger = replayTrigger.current;
+      replayTrigger.current = null;
+      window.requestAnimationFrame(() =>
+        trigger.focus({ preventScroll: true })
+      );
+    }
   }, []);
 
   // Initialize GSAP ScrollTrigger refresh after intro
@@ -2169,8 +2179,12 @@ export default function Home() {
   return (
     <div className="relative" style={{ background: "var(--void)" }}>
       {/* Cinematic intro */}
-      {!directFilamentArrival && (
-        <CinematicIntro onComplete={handleIntroComplete} />
+      {(!directFilamentArrival || introReplay > 0) && (
+        <CinematicIntro
+          key={introReplay}
+          replay={introReplay > 0}
+          onComplete={handleIntroComplete}
+        />
       )}
 
       {/* Background layers */}
@@ -2187,7 +2201,16 @@ export default function Home() {
       <ScrollToTop />
       <SoundToggle />
       {/* Content */}
-      <MatterFilm />
+      <MatterFilm
+        onReplayIntro={
+          introComplete && !reducedMotion
+            ? trigger => {
+                replayTrigger.current = trigger;
+                setIntroReplay(value => value + 1);
+              }
+            : undefined
+        }
+      />
       <ResearchProgress enabled={introComplete} />
       <PatentBar />
       <StatsRow />
