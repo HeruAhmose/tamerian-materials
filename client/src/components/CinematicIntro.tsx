@@ -4,6 +4,7 @@ import { soundEngine } from "@/lib/soundEngine";
 
 const INTRO_SESSION_KEY = "tamerian-intro-complete-v1";
 const LAST_PHASE = 2;
+const PHASE_MS = [4200, 3800, 4200];
 
 function IntroParticles() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -124,6 +125,9 @@ export default function CinematicIntro({
   replay?: boolean;
 }) {
   const [phase, setPhase] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(() => !document.hidden);
+  const completed = useRef(false);
   const [show, setShow] = useState(
     () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
@@ -134,6 +138,8 @@ export default function CinematicIntro({
   onCompleteRef.current = onComplete;
 
   const completeIntro = useCallback(() => {
+    if (completed.current) return;
+    completed.current = true;
     try {
       window.sessionStorage.setItem(INTRO_SESSION_KEY, "true");
     } catch {
@@ -156,7 +162,7 @@ export default function CinematicIntro({
       return;
     }
 
-    setPhase(current => current + 1);
+    setPhase(current => Math.min(current + 1, LAST_PHASE));
     if (phase === 0 && soundEngine.initialized) {
       soundEngine.play("crystallize");
     }
@@ -189,6 +195,21 @@ export default function CinematicIntro({
     // The dedicated sound control is the only authority allowed to create
     // and enable Web Audio for this session.
   }, [replay, shouldReduceMotion]);
+
+  useEffect(() => {
+    const syncVisibility = () => setVisible(!document.hidden);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", syncVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (!show || paused || !visible || shouldReduceMotion) return;
+    const timer = window.setTimeout(() => {
+      if (!document.hidden) advance();
+    }, PHASE_MS[phase]);
+    return () => window.clearTimeout(timer);
+  }, [advance, paused, phase, shouldReduceMotion, show, visible]);
 
   useEffect(() => {
     if (!show) return;
@@ -244,19 +265,18 @@ export default function CinematicIntro({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.8, ease: "easeInOut" }}
         >
-          <div aria-hidden="true">
-            <IntroParticles />
-          </div>
+          <div aria-hidden="true">{!paused && <IntroParticles />}</div>
 
           <p id="tamerian-intro-instructions" className="sr-only">
-            Use Skip intro to enter immediately, or advance through the three
-            user-paced phases with the continue button or Right Arrow key.
+            The three scenes advance automatically. Pause playback, use Skip
+            intro to enter immediately, or advance with Next scene or Right
+            Arrow.
           </p>
 
           <button
             ref={skipButtonRef}
             type="button"
-            className="absolute right-5 top-5 z-20 border border-white/15 bg-black/25 px-4 py-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-white/70 transition hover:border-[#45e8d8]/55 hover:text-[#45e8d8]"
+            className="absolute right-5 top-5 z-20 border border-white/15 bg-black/25 min-h-11 px-4 py-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-white/70 transition hover:border-[#45e8d8]/55 hover:text-[#45e8d8]"
             onClick={event => {
               event.stopPropagation();
               completeIntro();
@@ -311,11 +331,15 @@ export default function CinematicIntro({
                 stroke="#45e8d8"
                 strokeWidth="0.5"
                 initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: [1, 1.4, 1], opacity: [0.15, 0.3, 0.15] }}
+                animate={
+                  paused
+                    ? { scale: 1, opacity: 0.15 }
+                    : { scale: [1, 1.4, 1], opacity: [0.15, 0.3, 0.15] }
+                }
                 transition={{
                   duration: 2,
                   delay: 0.9,
-                  repeat: Infinity,
+                  repeat: paused ? 0 : Infinity,
                   ease: "easeInOut",
                 }}
               />
@@ -411,7 +435,7 @@ export default function CinematicIntro({
               </motion.div>
             </div>
 
-            {/* User-paced progress */}
+            {/* Phase progress */}
             <motion.div
               className="w-52 h-[2px] mt-5 overflow-hidden relative"
               style={{ background: "rgba(240,232,216,0.06)" }}
@@ -434,24 +458,40 @@ export default function CinematicIntro({
                   background:
                     "linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)",
                 }}
-                animate={{ left: ["-20%", "120%"] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: "linear" }}
+                animate={paused ? { left: "0%" } : { left: ["-20%", "120%"] }}
+                transition={{
+                  duration: paused ? 0 : 1.8,
+                  repeat: paused ? 0 : Infinity,
+                  ease: "linear",
+                }}
               />
             </motion.div>
 
-            <button
-              ref={continueButtonRef}
-              type="button"
-              className="mt-1 font-mono text-[0.62rem] uppercase tracking-[0.16em] text-white/48 transition hover:text-[#45e8d8]"
-              onClick={event => {
-                event.stopPropagation();
-                advance();
-              }}
-            >
-              {phase < LAST_PHASE
-                ? "Click or press → to advance"
-                : "Enter the material system →"}
-            </button>
+            <div className="flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                className="min-h-11 px-3 font-mono text-[0.65rem] uppercase text-white/80 hover:text-[#45e8d8]"
+                onClick={event => {
+                  event.stopPropagation();
+                  setPaused(value => !value);
+                }}
+              >
+                {paused ? "Resume playback" : "Pause playback"}
+              </button>
+              <button
+                ref={continueButtonRef}
+                type="button"
+                className="min-h-11 px-3 font-mono text-[0.65rem] uppercase tracking-[0.1em] text-white/80 hover:text-[#45e8d8]"
+                onClick={event => {
+                  event.stopPropagation();
+                  advance();
+                }}
+              >
+                {phase < LAST_PHASE
+                  ? "Next scene →"
+                  : "Enter the material system →"}
+              </button>
+            </div>
           </div>
         </motion.div>
       )}

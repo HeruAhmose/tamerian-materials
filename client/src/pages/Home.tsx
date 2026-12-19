@@ -2068,6 +2068,18 @@ export default function Home() {
       window.requestAnimationFrame(() =>
         trigger.focus({ preventScroll: true })
       );
+    } else if (
+      document.activeElement?.closest(
+        '[aria-label="Tamerian cinematic introduction"]'
+      )
+    ) {
+      window.requestAnimationFrame(() => {
+        const heading =
+          document.querySelector<HTMLHeadingElement>("main h1, h1");
+        if (!heading) return;
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      });
     }
   }, []);
 
