@@ -228,6 +228,42 @@ try {
     `sessionStorage.setItem('tamerian-intro-complete-v1','true')`
   );
 
+  const rememberedOpening = await readIntro();
+  if (
+    !rememberedOpening.intro ||
+    rememberedOpening.audio.contexts !== 0 ||
+    rememberedOpening.audio.oscillators !== 0
+  ) {
+    throw new Error(
+      `remembered visit must reopen silently: ${JSON.stringify(rememberedOpening)}`
+    );
+  }
+  const skipPoint = await cdp.eval(`(() => {
+    const dialog = document.querySelector('[aria-label="Tamerian cinematic introduction"]');
+    const skip = [...dialog.querySelectorAll('button')].find(button =>
+      button.textContent.trim() === 'Skip intro'
+    );
+    if (!skip) return null;
+    const rect = skip.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  })()`);
+  if (!skipPoint) throw new Error("remembered opening has no Skip control");
+  for (const type of ["mousePressed", "mouseReleased"]) {
+    await cdp.send("Input.dispatchMouseEvent", {
+      ...skipPoint,
+      type,
+      button: "left",
+      clickCount: 1,
+    });
+  }
+  for (let i = 0; i < 20; i++) {
+    if (!(await readIntro()).intro) break;
+    await sleep(120);
+  }
+  if ((await readIntro()).intro)
+    throw new Error("Skip did not dismiss the opening");
+  console.log("TAMERIAN_REMEMBERED_OPENING=PASS");
+
   async function verifyFilm(viewport, width, height) {
     const ids = ["origin", "transformation", "function", "application"];
     const captures = [];

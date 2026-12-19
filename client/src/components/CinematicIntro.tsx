@@ -145,10 +145,8 @@ function IntroParticles() {
 
 export default function CinematicIntro({
   onComplete,
-  replay = false,
 }: {
   onComplete: () => void;
-  replay?: boolean;
 }) {
   const [phase, setPhase] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -205,23 +203,10 @@ export default function CinematicIntro({
       return;
     }
 
-    try {
-      if (
-        !replay &&
-        window.sessionStorage.getItem(INTRO_SESSION_KEY) === "true"
-      ) {
-        setShow(false);
-        onCompleteRef.current();
-        return;
-      }
-    } catch {
-      // Continue with the intro when session storage is unavailable.
-    }
-
     // Sound remains dormant throughout the cinematic introduction.
     // The dedicated sound control is the only authority allowed to create
     // and enable Web Audio for this session.
-  }, [replay, shouldReduceMotion]);
+  }, [shouldReduceMotion]);
 
   useEffect(() => {
     const syncVisibility = () => setVisible(!document.hidden);
