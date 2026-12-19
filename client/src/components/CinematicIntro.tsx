@@ -188,10 +188,14 @@ export default function CinematicIntro({
   useEffect(() => {
     if (!show) return;
 
-    const focusTimer = window.setTimeout(
-      () => skipButtonRef.current?.focus(),
-      0
+    const focusTimer = window.requestAnimationFrame(() =>
+      skipButtonRef.current?.focus()
     );
+    return () => window.cancelAnimationFrame(focusTimer);
+  }, [show]);
+
+  useEffect(() => {
+    if (!show) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Tab") {
@@ -217,7 +221,6 @@ export default function CinematicIntro({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [advance, completeIntro, show]);
