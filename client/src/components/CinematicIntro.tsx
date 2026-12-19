@@ -1,6 +1,7 @@
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useCallback, useState, useEffect, useRef } from "react";
 import { soundEngine } from "@/lib/soundEngine";
+import { sizeViewportCanvas } from "@/lib/viewportCanvas";
 
 const INTRO_SESSION_KEY = "tamerian-intro-complete-v1";
 const LAST_PHASE = 2;
@@ -15,8 +16,9 @@ function IntroParticles() {
     const ctx = c.getContext("2d");
     if (!ctx) return;
 
-    const w = (c.width = window.innerWidth);
-    const h = (c.height = window.innerHeight);
+    const initial = sizeViewportCanvas(c, ctx);
+    let w = initial.width;
+    let h = initial.height;
     const cx = w / 2;
     const cy = h / 2;
 
@@ -110,11 +112,35 @@ function IntroParticles() {
       }
     }
 
+    function resize() {
+      const { width, height } = sizeViewportCanvas(c!, ctx!);
+      const xShift = (width - w) / 2;
+      const yShift = (height - h) / 2;
+      w = width;
+      h = height;
+      for (const particle of particles) {
+        particle.x += xShift;
+        particle.tx += xShift;
+        particle.y += yShift;
+        particle.ty += yShift;
+      }
+      if (frame >= 280) draw();
+    }
     draw();
-    return () => cancelAnimationFrame(animId);
+    window.addEventListener("resize", resize);
+    return () => {
+      window.removeEventListener("resize", resize);
+      cancelAnimationFrame(animId);
+    };
   }, []);
 
-  return <canvas ref={canvasRef} className="absolute inset-0" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="absolute inset-0 h-screen w-screen"
+    />
+  );
 }
 
 export default function CinematicIntro({
