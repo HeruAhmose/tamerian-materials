@@ -1622,6 +1622,40 @@ function PatentsSection() {
   const [openAcc, setOpenAcc] = useState<string | null>(null);
   const { play: playSound } = useSound();
 
+  useEffect(() => {
+    const chapter = document.getElementById("ip");
+    const heading = chapter?.querySelector<HTMLHeadingElement>("h2");
+    if (!chapter || !heading) return;
+    heading.tabIndex = -1;
+
+    const focusClaims = () => {
+      if (window.location.hash === "#ip") {
+        heading.focus({ preventScroll: true });
+      }
+    };
+    // The homepage can mount after the browser tried the initial fragment.
+    const frame =
+      window.location.hash === "#ip"
+        ? window.requestAnimationFrame(() => {
+            const active = document.activeElement;
+            if (
+              window.location.hash !== "#ip" ||
+              (active !== document.body &&
+                active !== document.documentElement &&
+                active !== heading)
+            )
+              return;
+            chapter.scrollIntoView({ block: "start", behavior: "instant" });
+            focusClaims();
+          })
+        : undefined;
+    window.addEventListener("hashchange", focusClaims);
+    return () => {
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", focusClaims);
+    };
+  }, []);
+
   const groups = [
     {
       k: "composition" as const,
