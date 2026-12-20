@@ -128,6 +128,23 @@ export default function ResearchProgress({ enabled }: { enabled: boolean }) {
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const openEvidenceRecord = () => {
+    const disclosure = document.getElementById("tamerian-evidence-disclosure");
+    if (!(disclosure instanceof HTMLDetailsElement)) return;
+
+    const summary = disclosure.querySelector("summary");
+    if (!summary) return;
+
+    disclosure.open = true;
+    summary.focus({ preventScroll: true });
+    summary.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+      block: "center",
+    });
+  };
+
   const reset = () => {
     setCompleted([]);
     setActiveId(MISSIONS[0].id);
@@ -224,6 +241,22 @@ export default function ResearchProgress({ enabled }: { enabled: boolean }) {
                   transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                 />
               </div>
+            </div>
+
+            <div
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-4 py-2"
+              style={{ borderColor: "var(--bd)" }}
+            >
+              <span className="text-xs" style={{ color: "var(--t2)" }}>
+                Reading progress, not experimental results.
+              </span>
+              <button
+                type="button"
+                onClick={openEvidenceRecord}
+                className="min-h-11 text-left text-sm font-semibold text-[#e0c5ff] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                Open sensing evidence record
+              </button>
             </div>
 
             <div className="max-h-[46vh] overflow-y-auto p-2">

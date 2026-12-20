@@ -279,7 +279,10 @@ export function QuantumOpening() {
         <h3 className="mt-2 font-serif text-2xl text-[#fff2e9]">
           An illustrated site is not a readout.
         </h3>
-        <details className="mt-3 border-t border-[#bc9bdc]/35">
+        <details
+          id="tamerian-evidence-disclosure"
+          className="mt-3 border-t border-[#bc9bdc]/35"
+        >
           <summary className="min-h-11 cursor-pointer py-3 text-sm text-[#e0c5ff] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2">
             What would count as evidence?
           </summary>
