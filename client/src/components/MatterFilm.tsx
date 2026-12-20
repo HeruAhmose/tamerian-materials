@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import { Photo } from "@/components/Photo";
 import { useSound } from "@/contexts/SoundContext";
@@ -194,7 +195,10 @@ export default function MatterFilm({
           </div>
         </div>
         <figure>
-          <div className="lens-split">
+          <div
+            className="lens-split"
+            style={{ "--lens-split": split + "%" } as CSSProperties}
+          >
             {["filament", "tamerian"].map((name, i) => {
               const src = import.meta.env.BASE_URL + "studio/" + name;
               return (
@@ -215,9 +219,7 @@ export default function MatterFilm({
                 />
               );
             })}
-            <span style={{ left: split + "%" }} aria-hidden="true">
-              ↔
-            </span>
+            <span aria-hidden="true">↔</span>
             <input
               type="range"
               min="0"
