@@ -521,6 +521,9 @@
 .lens-split span {
   position: absolute;
   top: 50%;
+  left: clamp(1.3em, var(--lens-split, 46%), calc(100% - 1.3em));
+  pointer-events: none;
+  z-index: 2;
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
@@ -531,17 +534,15 @@
   height: 2.6em;
   font-size: 1.35em;
 }
-.lens-split span:after,
-.lens-split span:before {
+.lens-split::before {
   content: "";
   position: absolute;
+  inset-block: 0;
+  left: clamp(0px, var(--lens-split, 46%), calc(100% - 1px));
   width: 1px;
   background: #ffe9bd;
-  height: 70vh;
-  bottom: 100%;
-}
-.lens-split span:after {
-  top: 100%;
+  pointer-events: none;
+  z-index: 1;
 }
 .lens-split input {
   opacity: 0;
