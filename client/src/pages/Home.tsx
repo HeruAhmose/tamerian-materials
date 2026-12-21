@@ -2073,22 +2073,15 @@ function Footer() {
         © 2026 Tamerian Materials. Patent Pending No. 63/934,269.
       </span>
       <div className="flex gap-6">
-        {["Technology", "Patents", "About", "Contact"].map(label => (
+        {[
+          { label: "Technology", id: "tech" },
+          { label: "Patents", id: "ip" },
+          { label: "About", id: "about" },
+          { label: "Contact", id: "contact" },
+        ].map(({ label, id }) => (
           <a
-            key={label}
-            href={`#${label.toLowerCase()}`}
-            onClick={e => {
-              e.preventDefault();
-              const id =
-                label === "Technology"
-                  ? "tech"
-                  : label === "Patents"
-                    ? "ip"
-                    : label.toLowerCase();
-              document
-                .querySelector(`#${id}`)
-                ?.scrollIntoView({ behavior: "smooth" });
-            }}
+            key={id}
+            href={`#${id}`}
             className="text-[0.58rem] font-semibold tracking-[0.06em] uppercase transition-colors duration-300 relative group"
             style={{
               fontFamily: "'JetBrains Mono', monospace",
@@ -2173,19 +2166,32 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const hash = window.location.hash;
-    if (!directChapterArrival || !["#energy", "#quantum"].includes(hash))
-      return;
-    const frame = window.requestAnimationFrame(() => {
+    const focusChapter = (initialArrival: boolean) => {
+      const hash = window.location.hash;
+      if (
+        hash !== "#tech" &&
+        (!initialArrival || !["#energy", "#quantum"].includes(hash))
+      )
+        return;
       const chapter = document.getElementById(hash.slice(1));
-      chapter?.scrollIntoView({ block: "start", behavior: "instant" });
+      if (initialArrival) {
+        chapter?.scrollIntoView({ block: "start", behavior: "instant" });
+      }
       const heading = chapter?.querySelector("h2");
       if (heading) {
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
       }
-    });
-    return () => window.cancelAnimationFrame(frame);
+    };
+    const onHashChange = () => focusChapter(false);
+    const frame = directChapterArrival
+      ? window.requestAnimationFrame(() => focusChapter(true))
+      : undefined;
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", onHashChange);
+    };
   }, [directChapterArrival]);
 
   // Initialize GSAP ScrollTrigger refresh after intro
