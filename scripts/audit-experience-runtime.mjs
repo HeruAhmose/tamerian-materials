@@ -568,10 +568,104 @@ try {
     );
   }
 
+  async function verifyFooterLinks(mode) {
+    const arrivals = [];
+    for (const [label, id] of [
+      ["Technology", "tech"],
+      ["Patents", "ip"],
+    ]) {
+      const point = await cdp.eval(`(() => {
+        const target = document.getElementById("${id}");
+        const link = [...document.querySelectorAll("footer a")]
+          .find(a => a.textContent.trim() === "${label}");
+        if (!target || link?.getAttribute("href") !== "#${id}") return null;
+        link.scrollIntoView({ block: "center", behavior: "instant" });
+        if ("${mode}" === "keyboard") link.focus({ preventScroll: true });
+        const r = link.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        return link.contains(document.elementFromPoint(x, y)) ? {x, y} : null;
+      })()`);
+      if (!point)
+        throw new Error(`Footer ${label} is not a reachable #${id} link`);
+      if (mode === "keyboard") {
+        for (const type of ["rawKeyDown", "keyUp"]) {
+          await cdp.send("Input.dispatchKeyEvent", {
+            type,
+            key: "Enter",
+            code: "Enter",
+            windowsVirtualKeyCode: 13,
+          });
+        }
+      } else {
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [point],
+        });
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      }
+      const state = await waitForFooterArrival(id);
+      arrivals.push({ label, ...state });
+    }
+    return arrivals;
+  }
+
+  async function waitForFooterArrival(id) {
+    let state;
+    for (let i = 0; i < 30; i++) {
+      state = await cdp.eval(`(() => {
+        const heading = document.querySelector("#${id} h2");
+        return {
+          hash: location.hash,
+          focus: !!heading && document.activeElement === heading,
+          top: heading?.getBoundingClientRect().top,
+          height: innerHeight,
+          intro: !!document.querySelector('[aria-label="Tamerian cinematic introduction"]'),
+        };
+      })()`);
+      if (
+        state.hash === "#" + id &&
+        state.focus &&
+        state.top >= 0 &&
+        state.top < state.height &&
+        !state.intro
+      )
+        return state;
+      await sleep(60);
+    }
+    throw new Error(
+      `Footer #${id} did not focus its heading: ${JSON.stringify(state)}`
+    );
+  }
+
+  const footerMobile = await verifyFooterLinks("touch");
+  await cdp.send("Page.navigate", { url: BASE + "?footer-audit=mobile#ip" });
+  const footerMobileDirect = await waitForFooterArrival("ip");
+
+  await cdp.send("Emulation.setDeviceMetricsOverride", {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  const footerDesktop = await verifyFooterLinks("keyboard");
+  await cdp.send("Page.navigate", {
+    url: BASE + "?footer-audit=desktop#tech",
+  });
+  const footerDesktopDirect = await waitForFooterArrival("tech");
+
   const report = {
     navigation,
     cinematicDesktop,
     cinematicMobile,
+    footerMobile,
+    footerMobileDirect,
+    footerDesktop,
+    footerDesktopDirect,
     intro: { ...introProbe, rafAfter: introRafAfter },
     initial,
     enabled,
