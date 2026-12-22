@@ -7,7 +7,7 @@ allowBuilds:
 # pnpm 11 no longer reads settings from the "pnpm" field in package.json.
 # These overrides are security pins.
 overrides:
-  "postcss-selector-parser": "6.1.5"
+  "postcss-selector-parser": "6.1.6"
   "source-map-js": "1.2.2"
   "proxy-addr": "2.0.8"
   "@babel/core": ">=7.29.6"
