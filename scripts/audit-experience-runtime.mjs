@@ -654,18 +654,18 @@ try {
         const choice = document.querySelector('[data-phase-choice="${phase}"]');
         if (!choice) return null;
         choice.scrollIntoView({block:"center",behavior:"instant"});
-        if ("${mode}" === "keyboard") choice.focus({preventScroll:true});
+        if ("${mode}" === "keyboard") { choice.focus({preventScroll:true}); if(document.activeElement!==choice)return null; }
         const r=choice.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
         return choice.contains(document.elementFromPoint(x,y)) ? {x,y}:null;
       })()`);
       if (!point) throw new Error("Composition choice unreachable " + phase);
       if (mode === "keyboard") {
-        for (const type of ["rawKeyDown", "keyUp"]) {
+        for (const type of ["keyDown", "keyUp"]) {
           await cdp.send("Input.dispatchKeyEvent", {
             type,
-            key: "Enter",
-            code: "Enter",
-            windowsVirtualKeyCode: 13,
+            key: " ",
+            code: "Space",
+            windowsVirtualKeyCode: 32,
           });
         }
       } else {
