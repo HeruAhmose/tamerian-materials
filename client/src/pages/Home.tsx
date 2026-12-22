@@ -1485,7 +1485,7 @@ function PatentsSection() {
           </h3>
           <div className="flex flex-col gap-1.5">
             {[
-              ["Status", "Provisional in Prep"],
+              ["Filing record", "Not documented here"],
               ["Inventor", "Jonathan Peoples"],
             ].map(([l, v]) => (
               <div key={l} className="flex gap-2 text-sm">
