@@ -2,7 +2,7 @@
 
 **Bio-derived multifunctional composites for self-powered sensing**
 
-U.S. Patent Application No. 63/934,269 · Filed December 11, 2025 · 25 Claims · Patent Pending
+U.S. provisional application No. 63/934,269 · Filed December 11, 2025 · 25 Claims
 
 Inventor: Jonathan Peoples · Concord, NC
 
@@ -16,7 +16,7 @@ Inventor: Jonathan Peoples · Concord, NC
 
 ## Overview
 
-Tamerian Materials is a cinematic research interface for a patent-pending composite architecture: hemp-derived carbon matrices with proposed piezoelectric, thermoelectric, magnetic, and rare-earth-doped crystalline phases.
+Tamerian Materials is a cinematic research interface for a proposed composite architecture documented in the provisional filing: hemp-derived carbon matrices with proposed piezoelectric, thermoelectric, magnetic, and rare-earth-doped crystalline phases.
 
 The application defines composition, process, performance, and device targets. Filing those claims does not establish achieved performance. The integrated composite has not been independently validated; room-temperature coherence, same-composite self-power, and lifecycle sequestration remain research hypotheses or targets until measured.
 
@@ -115,7 +115,7 @@ server/
 - **Provisional Application**: No. 63/934,269
 - **Filed**: December 11, 2025
 - **Claims**: 25 (Composition 1-15, Manufacturing 16-18, Device & System 19-25)
-- **Status**: Patent Pending; integrated performance not independently validated
+- **Filing record**: Documented U.S. provisional application; no active patent status is represented. Integrated performance is not independently validated.
 
 ## License
 

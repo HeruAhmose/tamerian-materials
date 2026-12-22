@@ -105,7 +105,7 @@ export default function TechModal({ card, onClose }: Props) {
             style={{
               background: "var(--gra)",
               border: "1px solid var(--bdh)",
-              padding: "2.5rem",
+              padding: "clamp(1rem, 4vw, 2.5rem)",
               outline: "none",
             }}
             initial={{ scale: 0.85, opacity: 0, y: 40 }}
@@ -197,7 +197,7 @@ export default function TechModal({ card, onClose }: Props) {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
             >
-              Application-defined architecture and target ranges. Integrated
+              Public thematic architecture and evidence status. Integrated
               performance has not been independently validated.
             </motion.div>
 
@@ -223,13 +223,13 @@ export default function TechModal({ card, onClose }: Props) {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3 }}
             >
-              ── Application Ranges &amp; Inputs
+              ── Constituent Roles &amp; Evidence
             </motion.div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 mb-6">
               {card.specs.map(([key, val], i) => (
                 <motion.div
                   key={i}
-                  className="flex justify-between items-center px-3 py-2 group cursor-default"
+                  className="grid gap-2 min-w-0 px-3 py-2 group cursor-default"
                   style={{ background: "var(--lat)" }}
                   initial={{ opacity: 0, x: -15 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -270,7 +270,7 @@ export default function TechModal({ card, onClose }: Props) {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5 }}
             >
-              ── Patent Claims
+              ── Public Claim Summaries
             </motion.div>
             <div className="flex flex-col gap-1 mb-6">
               {card.claims.map((c, i) => (

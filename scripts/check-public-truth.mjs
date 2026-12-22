@@ -33,6 +33,18 @@ const required = [
   "Room-Temperature Coherence Hypothesis",
   "they do not validate the integrated Tamerian composite",
   "Skip intro",
+  "Public thematic summaries, not complete filing text",
+  "Documented provisional filing",
+  "No. 63/934,269",
+  "Dec 11, 2025",
+  "No active patent status is represented.",
+  "Public thematic architecture and evidence status",
+  "Published constituent science",
+  "d₁₁ = 2.315(25) pC/N",
+  "https://doi.org/10.1016/j.measurement.2022.112274",
+  "https://doi.org/10.1002/9781119263722.ch10",
+  "https://doi.org/10.1073/pnas.1510231112",
+  "https://doi.org/10.1021/acsami.1c23284",
   "Next scene →",
   "Pause playback",
   "Resume playback",
@@ -51,6 +63,10 @@ const forbidden = [
   "12% magnetite optimized vs Bi₂Te₃ reference",
   "https://queencalifia-cyberai.web.app/",
   "EIN obtained · exemption pending",
+  "Illustrative Piezoelectric Envelope",
+  "Illustrative Thermoelectric Envelope",
+  "Claimed Range",
+  "Application Ranges & Inputs",
 ];
 
 function read(relativePath) {
@@ -70,9 +86,27 @@ function collectText(directory) {
   });
 }
 
+const protectedPublicCopy =
+  /\d+(?:\.\d+)?\s*[–−-]\s*\d+(?:\.\d+)?\s*(?:vol%|atomic percent|atomic %|% by weight|°C|μm|μs|microseconds|nm|MPa|GPa|μW\/cm²|cm²|kHz|hours)\b/giu;
+function guardPublicCopy(text) {
+  protectedPublicCopy.lastIndex = 0;
+  if (protectedPublicCopy.test(text))
+    throw new Error(
+      "Public copy contains a precise design range; review before release."
+    );
+}
+guardPublicCopy(read("client/src/lib/data.ts"));
+guardPublicCopy(read("client/src/pages/Home.tsx"));
+
 const source = sourceFiles.map(read).join("\n");
 const normalize = value => value.replace(/\s+/g, " ");
 const normalizedSource = normalize(source);
+const stalePatentStatus = /patent[ -]pending/i;
+if (stalePatentStatus.test(normalizedSource)) {
+  throw new Error(
+    "Current patent status is not independently verified; use the documented filing record."
+  );
+}
 
 for (const phrase of required) {
   if (!normalizedSource.includes(normalize(phrase)))
@@ -161,6 +195,11 @@ if (withDist) {
     throw new Error("dist/public is missing; build before --dist validation.");
   const built = collectText(distRoot).join("\n");
   const normalizedBuilt = normalize(built);
+  if (stalePatentStatus.test(normalizedBuilt)) {
+    throw new Error(
+      "Built artifact contains an unverified current patent status assertion."
+    );
+  }
 
   for (const phrase of required) {
     if (!normalizedBuilt.includes(normalize(phrase)))
