@@ -40,7 +40,6 @@ import {
   APPS,
   CLAIMS,
   COMPOSITION,
-  ORBITAL_NODES,
   IMAGES,
   STATS,
 } from "@/lib/data";
@@ -93,7 +92,7 @@ function PatentBar() {
         ["Filed", "Dec 11, 2025"],
         ["Claims", "25"],
         ["Confirm.", "#6305"],
-        ["Status", "Patent Pending"],
+        ["Filing record", "Provisional application filed"],
       ].map(([k, v], i) => (
         <motion.div
           key={i}
@@ -176,21 +175,6 @@ function StatsRow() {
               >
                 {stat.value}
               </motion.span>
-            ) : stat.countFrom ? (
-              <span>
-                <AnimatedCounter
-                  end={stat.countFrom}
-                  trigger={inView}
-                  color="var(--qg)"
-                />
-                –
-                <AnimatedCounter
-                  end={stat.countTo!}
-                  trigger={inView}
-                  color="var(--qg)"
-                  suffix="%"
-                />
-              </span>
             ) : (
               <AnimatedCounter
                 end={stat.countTo!}
@@ -276,7 +260,7 @@ function TechCard({
           transition: "background 0.3s, border-color 0.3s",
         }}
         onClick={onClick}
-        aria-label={`${card.num}. ${card.title} — view technical specifications and patent claims`}
+        aria-label={`${card.num}. ${card.title} — view constituent evidence and claim summaries`}
         intensity={8}
       >
         <div
@@ -654,7 +638,7 @@ function CompositionSection() {
                       {String(index + 1).padStart(2, "0")}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <h4 className="font-serif text-lg font-semibold text-white/90">
                           {item.n}
                         </h4>
@@ -681,12 +665,15 @@ function EnergySection() {
       id="energy"
       eyebrow="Energy Harvesting — Claim 6"
       title="Three Proposed Conversion Modes"
-      subtitle="Application targets and illustrative design envelopes — not measured performance data."
+      subtitle="Candidate mechanisms and evidence boundaries — not measured composite performance."
       dark
     >
       <FloatingElements count={4} color="#e8c44a" type="dot" />
 
       <EnergyOpening />
+      <p className="mb-6 text-sm text-white/70">
+        Illustrative · Not measured data
+      </p>
 
       {/* Three mechanism cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
@@ -694,23 +681,23 @@ function EnergySection() {
           {
             icon: "⚡",
             title: "Piezoelectric",
-            range: "Claimed 50–500 μW/cm²",
-            desc: "Application target for quartz + tourmaline under specified cyclic stress",
+            range: "Mechanical response",
+            desc: "Quartz and tourmaline are proposed constituent phases for electromechanical response.",
             color: "#45e8d8",
             detail: "INTEGRATED TEST PENDING",
           },
           {
             icon: "🔥",
             title: "Thermoelectric",
-            range: "Claimed ZT 1.0–2.5",
-            desc: "Application target for carbon-crystal interfaces at 250–350 K",
+            range: "Thermal gradient",
+            desc: "Candidate energy conversion at carbon–crystal interfaces.",
             color: "#a485ff",
             detail: "INTEGRATED TEST PENDING",
           },
           {
             icon: "🧲",
             title: "Spin-Seebeck",
-            range: "Claimed +40–60%",
+            range: "Magnetic–thermal response",
             desc: "Proposed magnetite-network contribution to thermal conversion",
             color: "#e8c44a",
             detail: "INTEGRATED TEST PENDING",
@@ -780,19 +767,64 @@ function EnergySection() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <ChartBox
-          title="Illustrative Piezoelectric Envelope — Claim 6(a)"
-          color="#45e8d8"
-          note="Concept curve only. No formulation-specific voltage series is represented as measured."
-          type="piezo"
-        />
-        <ChartBox
-          title="Illustrative Thermoelectric Envelope — Claim 6(b)"
-          color="#a485ff"
-          note="Concept curve only. Comparative ZT performance remains to be measured independently."
-          type="thermo"
-        />
+      <div
+        className="grid grid-cols-1 md:grid-cols-2 gap-5"
+        data-public-science
+      >
+        {[
+          {
+            title: "Quartz and tourmaline",
+            text: "A published single-crystal quartz study measured d₁₁ = 2.315(25) pC/N. Tourmaline constants vary by species and chemistry.",
+            links: [
+              [
+                "Quartz measurement",
+                "https://doi.org/10.1016/j.measurement.2022.112274",
+              ],
+              [
+                "Tourmaline study",
+                "https://doi.org/10.1002/9781119263722.ch10",
+              ],
+            ],
+          },
+          {
+            title: "Thermal and magnetic response",
+            text: "The dimensionless material figure of merit zT does not by itself establish device-level efficiency. Iron-oxide thin-film spin-Seebeck research motivates, but does not validate, the proposed material.",
+            links: [
+              [
+                "Thermoelectric study",
+                "https://doi.org/10.1073/pnas.1510231112",
+              ],
+              ["Iron oxide study", "https://doi.org/10.1021/acsami.1c23284"],
+            ],
+          },
+        ].map(item => (
+          <article
+            key={item.title}
+            className="min-w-0 border border-white/10 p-5 md:p-6 bg-[#0b1720]"
+          >
+            <p className="font-mono text-[10px] tracking-widest uppercase text-[#a9f6ed]">
+              Published constituent science
+            </p>
+            <h3 className="mt-3 font-serif text-xl text-white">{item.title}</h3>
+            <p className="mt-3 leading-relaxed text-white/80">{item.text}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {item.links.map(([label, href]) => (
+                <a
+                  key={href}
+                  className="rounded border border-white/20 px-3 py-2 text-sm text-[#a9f6ed] underline underline-offset-4 focus-visible:outline-2"
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {label} ↗
+                </a>
+              ))}
+            </div>
+            <p className="mt-4 text-sm text-white/65">
+              Not measurements of the proposed Tamerian composite.
+            </p>
+          </article>
+        ))}
       </div>
 
       {/* Combined output */}
@@ -825,10 +857,10 @@ function EnergySection() {
               color: "var(--qg)",
             }}
           >
-            Combined Output Target — Claim 6(c)
+            Combined Response — Claim 6(c)
           </h3>
           <p className="text-base" style={{ color: "var(--t2)" }}>
-            Application range; integrated measurement pending
+            Integrated energy conversion remains to be established.
           </p>
         </div>
         <div className="text-right">
@@ -841,7 +873,7 @@ function EnergySection() {
               WebkitTextFillColor: "transparent",
             }}
           >
-            80–800
+            Pending
           </div>
           <div
             className="text-[0.55rem] font-semibold tracking-[0.12em] uppercase mt-1"
@@ -850,362 +882,11 @@ function EnergySection() {
               color: "var(--t3)",
             }}
           >
-            μW/cm² Claimed Range
+            Integrated evidence
           </div>
         </div>
       </motion.div>
     </Section>
-  );
-}
-
-function ChartBox({
-  title,
-  color,
-  note,
-  type,
-}: {
-  title: string;
-  color: string;
-  note: string;
-  type: "piezo" | "thermo";
-}) {
-  const [ref, inView] = useInView();
-  const [tooltip, setTooltip] = useState<{
-    x: number;
-    y: number;
-    text: string;
-  } | null>(null);
-  const { play: playSound } = useSound();
-  const [animProgress, setAnimProgress] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    let start: number;
-    const animate = (ts: number) => {
-      if (!start) start = ts;
-      const p = Math.min((ts - start) / 1800, 1);
-      setAnimProgress(p);
-      if (p < 1) requestAnimationFrame(animate);
-    };
-    requestAnimationFrame(animate);
-  }, [inView]);
-
-  const w = 360,
-    h = 220,
-    px = 48,
-    py = 24;
-  const cw = w - px - 14,
-    ch = h - py - 30;
-
-  const isPiezo = type === "piezo";
-  const data = isPiezo
-    ? [
-        [0, 0],
-        [0.1, 0.8],
-        [0.2, 2.2],
-        [0.3, 3.5],
-        [0.4, 5.5],
-        [0.5, 7.8],
-        [0.6, 9.5],
-        [0.7, 11],
-        [0.8, 12.5],
-        [0.9, 14],
-        [1, 15],
-      ]
-    : [
-        [0, 0.95],
-        [0.125, 1.05],
-        [0.25, 1.15],
-        [0.375, 1.35],
-        [0.5, 1.55],
-        [0.625, 1.75],
-        [0.75, 1.9],
-        [0.875, 2.05],
-        [1, 2.2],
-      ];
-  const labels = isPiezo
-    ? [
-        "0V @ 0 MPa",
-        "0.8V @ 10",
-        "2.2V @ 20",
-        "3.5V @ 30",
-        "5.5V @ 40",
-        "7.8V @ 50",
-        "9.5V @ 60",
-        "11V @ 70",
-        "12.5V @ 80",
-        "14V @ 90",
-        "15V @ 100",
-      ]
-    : [
-        "ZT 0.95 @ 250K",
-        "ZT 1.05 @ 275K",
-        "ZT 1.15 @ 300K",
-        "ZT 1.35 @ 325K",
-        "ZT 1.55 @ 350K",
-        "ZT 1.75 @ 375K",
-        "ZT 1.9 @ 400K",
-        "ZT 2.05 @ 425K",
-        "ZT 2.2 @ 450K",
-      ];
-  const yMax = isPiezo ? 15 : 2.5;
-  const xLabels = isPiezo ? ["0", "100 MPa"] : ["250K", "450K"];
-  const yLabel = isPiezo ? "PIEZOELECTRIC VOLTAGE" : "THERMOELECTRIC ZT";
-
-  const refData = !isPiezo
-    ? [
-        [0, 0.12],
-        [0.25, 0.18],
-        [0.5, 0.24],
-        [0.75, 0.32],
-        [1, 0.4],
-      ]
-    : null;
-
-  // Animate points appearing based on progress
-  const visibleCount = Math.floor(animProgress * data.length);
-  const visibleData = data.slice(0, visibleCount + 1);
-
-  const pts = visibleData
-    .map(d => `${px + d[0] * cw},${py + ch - (d[1] / yMax) * ch}`)
-    .join(" ");
-  const areaPoints =
-    visibleData.length > 1
-      ? `${px},${py + ch} ${pts} ${px + visibleData[visibleData.length - 1][0] * cw},${py + ch}`
-      : "";
-
-  const refPts = refData
-    ? refData
-        .map(d => `${px + d[0] * cw},${py + ch - (d[1] / yMax) * ch}`)
-        .join(" ")
-    : "";
-
-  // Grid lines
-  const gridLines = Array.from({ length: 5 }, (_, i) => {
-    const yVal = (yMax / 4) * i;
-    const yPos = py + ch - (yVal / yMax) * ch;
-    return { yPos, label: isPiezo ? yVal.toFixed(0) : yVal.toFixed(1) };
-  });
-
-  return (
-    <motion.div
-      ref={ref}
-      className="p-5 relative overflow-hidden group"
-      style={{ border: "1px solid var(--bd)", background: "var(--gra)" }}
-      initial={{ opacity: 0, y: 20 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6 }}
-      whileHover={{ borderColor: "var(--bdh)" }}
-    >
-      {/* Top accent */}
-      <div
-        className="absolute top-0 left-0 right-0 h-[2px]"
-        style={{
-          background: `linear-gradient(90deg, transparent, ${color}40, transparent)`,
-        }}
-      />
-
-      <h4
-        className="text-[0.65rem] font-semibold tracking-[0.1em] uppercase mb-4"
-        style={{ fontFamily: "'JetBrains Mono', monospace", color }}
-      >
-        {title}
-      </h4>
-
-      <div
-        className="mb-3 inline-flex border px-2 py-1 text-[0.52rem] font-semibold uppercase tracking-[0.12em]"
-        style={{
-          fontFamily: "'JetBrains Mono', monospace",
-          color,
-          borderColor: `${color}40`,
-          background: `${color}08`,
-        }}
-      >
-        Illustrative · Not measured data
-      </div>
-
-      <div className="relative">
-        <svg viewBox={`0 0 ${w} ${h}`} className="w-full">
-          {/* Y label */}
-          <text
-            x={px + cw / 2}
-            y="14"
-            textAnchor="middle"
-            fill="#a8a0b8"
-            fontSize="8.5"
-            fontFamily="'JetBrains Mono', monospace"
-            fontWeight="600"
-            letterSpacing="0.5"
-          >
-            {yLabel}
-          </text>
-          {/* Grid lines */}
-          {gridLines.map((gl, i) => (
-            <g key={i}>
-              <line
-                x1={px}
-                y1={gl.yPos}
-                x2={px + cw}
-                y2={gl.yPos}
-                stroke="#706888"
-                strokeWidth="0.3"
-                strokeDasharray="2,4"
-              />
-              <text
-                x={px - 6}
-                y={gl.yPos + 3}
-                textAnchor="end"
-                fill="#706888"
-                fontSize="7.5"
-                fontWeight="500"
-              >
-                {gl.label}
-              </text>
-            </g>
-          ))}
-          {/* Axes */}
-          <line
-            x1={px}
-            y1={py}
-            x2={px}
-            y2={py + ch}
-            stroke="#706888"
-            strokeWidth="0.6"
-          />
-          <line
-            x1={px}
-            y1={py + ch}
-            x2={px + cw}
-            y2={py + ch}
-            stroke="#706888"
-            strokeWidth="0.6"
-          />
-          {/* X labels */}
-          <text x={px} y={py + ch + 14} fill="#a8a0b8" fontSize="8">
-            {xLabels[0]}
-          </text>
-          <text
-            x={px + cw}
-            y={py + ch + 14}
-            textAnchor="end"
-            fill="#a8a0b8"
-            fontSize="8"
-          >
-            {xLabels[1]}
-          </text>
-
-          {/* Reference line for thermo */}
-          {refData && (
-            <>
-              <polyline
-                fill="none"
-                stroke="#706888"
-                strokeWidth="1"
-                strokeDasharray="4,3"
-                points={refPts}
-              />
-              <text
-                x={px + cw - 25}
-                y={py + ch - (refData[refData.length - 1][1] / yMax) * ch - 6}
-                fill="#706888"
-                fontSize="7"
-                fontWeight="500"
-              >
-                Illustrative reference
-              </text>
-            </>
-          )}
-
-          {/* Area fill */}
-          {areaPoints && <polygon fill={color + "12"} points={areaPoints} />}
-
-          {/* Line */}
-          {visibleData.length > 1 && (
-            <polyline
-              fill="none"
-              stroke={color}
-              strokeWidth="2"
-              points={pts}
-              strokeLinejoin="round"
-            />
-          )}
-
-          {/* Glow line */}
-          {visibleData.length > 1 && (
-            <polyline
-              fill="none"
-              stroke={color}
-              strokeWidth="4"
-              points={pts}
-              strokeLinejoin="round"
-              opacity="0.15"
-            />
-          )}
-
-          {/* Data points */}
-          {visibleData.map((d, i) => {
-            const cx = px + d[0] * cw;
-            const cy = py + ch - (d[1] / yMax) * ch;
-            return (
-              <g key={i}>
-                {/* Glow ring */}
-                <circle cx={cx} cy={cy} r="8" fill={color} opacity="0.08" />
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r="4.5"
-                  fill="var(--gra)"
-                  stroke={color}
-                  strokeWidth="2"
-                  className="cursor-pointer"
-                  style={{ transition: "r 0.2s" }}
-                  onMouseEnter={e => {
-                    (e.target as SVGCircleElement).setAttribute("r", "7");
-                    setTooltip({ x: cx, y: cy - 18, text: labels[i] });
-                    playSound("data_point");
-                  }}
-                  onMouseLeave={e => {
-                    (e.target as SVGCircleElement).setAttribute("r", "4.5");
-                    setTooltip(null);
-                  }}
-                />
-              </g>
-            );
-          })}
-
-          {/* Tooltip */}
-          {tooltip && (
-            <g>
-              <rect
-                x={tooltip.x - 50}
-                y={tooltip.y - 12}
-                width="100"
-                height="18"
-                rx="3"
-                fill="var(--lat)"
-                stroke={color}
-                strokeWidth="0.5"
-              />
-              <text
-                x={tooltip.x}
-                y={tooltip.y + 1}
-                textAnchor="middle"
-                fill="var(--qg)"
-                fontSize="9"
-                fontWeight="700"
-                fontFamily="'JetBrains Mono', monospace"
-              >
-                {tooltip.text}
-              </text>
-            </g>
-          )}
-        </svg>
-      </div>
-
-      <p className="text-sm mt-2" style={{ color: "var(--t3)" }}>
-        {note}
-      </p>
-    </motion.div>
   );
 }
 
@@ -1424,9 +1105,8 @@ function QuantumSection() {
           >
             The application proposes rare-earth-doped crystalline particles as
             candidate sensing centers in the composite. Room-temperature
-            coherence above 500 ns, a 1–10 μs target window, and operation from
-            energy harvested by the same material all require experimental
-            validation.
+            coherence and operation from energy harvested by the same material
+            all require experimental validation.
           </motion.p>
 
           {/* Specs grid */}
@@ -1434,8 +1114,8 @@ function QuantumSection() {
             {[
               { label: "Dopants", value: "Eu³⁺, Nd³⁺, Er³⁺, Yb³⁺, Ce³⁺" },
               { label: "Host Matrix", value: "Quartz (SiO₂)" },
-              { label: "Coherence Hypothesis", value: "> 500 ns at 300 K" },
-              { label: "Application Target", value: "T₂ of 1–10 μs" },
+              { label: "Coherence Hypothesis", value: "Not established" },
+              { label: "Research Status", value: "Research hypothesis" },
               { label: "Self-Power Goal", value: "Same composite" },
               { label: "Proposed Sensing", value: "Magnetic, Temp, Strain" },
             ].map((spec, i) => (
@@ -1619,7 +1299,7 @@ function ApplicationsSection() {
                       {item.icon}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <h4 className="font-serif text-lg font-semibold text-white/88">
                           {item.t}
                         </h4>
@@ -1706,8 +1386,8 @@ function PatentsSection() {
     <Section
       id="ip"
       eyebrow="Intellectual Property"
-      title="25 Claims, Patent Pending"
-      subtitle="Provisional filing. A filed claim is not evidence of achieved performance."
+      title="25 Claims · Documented provisional filing"
+      subtitle="Public thematic summaries, not complete filing text. No active patent status is represented. A filing is not evidence of achieved performance."
     >
       {/* Patent cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-8">
@@ -1832,6 +1512,7 @@ function PatentsSection() {
         {groups.map(g => (
           <div key={g.k}>
             <motion.button
+              aria-expanded={openAcc === g.k}
               className="w-full px-5 py-4 text-left flex justify-between items-center relative overflow-hidden"
               style={{
                 fontFamily: "'Playfair Display', serif",
@@ -2095,7 +1776,8 @@ function Footer() {
           color: "var(--t3)",
         }}
       >
-        © 2026 Tamerian Materials. Patent Pending No. 63/934,269.
+        © 2026 Tamerian Materials. Provisional application No. 63/934,269 filed
+        Dec 11, 2025.
       </span>
       <div className="flex gap-6">
         {[

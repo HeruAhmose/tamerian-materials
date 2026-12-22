@@ -43,7 +43,7 @@ const MISSIONS = [
   {
     id: "ip",
     label: "Patent Intelligence",
-    detail: "25 Claims, Patent Pending",
+    detail: "Provisional filing · 25 claims",
     color: "#e8c44a",
   },
 ] as const;
