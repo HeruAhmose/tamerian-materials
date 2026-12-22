@@ -416,6 +416,14 @@ function TechCard({
 }
 
 // ─── Composition Section ───
+const COMPOSITION_VISUAL_CUE: Record<string, string> = {
+  q: "Follow the tan fiber lines through the exposed edges of the slab: this is the conceptual carbon backbone.",
+  t: "Look for the teal faceted forms above the slab: they represent the quartz phase.",
+  m: "Find the two violet crystalline forms: they represent the tourmaline phase.",
+  p: "Trace the small gold particles along the exposed surface: they represent dispersed magnetite.",
+  c: "Find the pink points within and beside the teal crystal forms: they denote the proposed rare-earth phase.",
+};
+
 function CompositionSection() {
   const [active, setActive] = useState(COMPOSITION[0]?.m ?? "q");
   const { play: playSound } = useSound();
@@ -511,12 +519,14 @@ function CompositionSection() {
                 <path
                   d="M79 180L204 237V282L79 225ZM204 237L408 166V210L204 282Z"
                   fill="url(#comp-fiber)"
+                  data-material-phase="q"
                   opacity={active === "q" ? 1 : 0.25}
                   className="motion-safe:transition-opacity"
                 />
                 <g
                   stroke="#79ede3"
                   fill="#1b6067"
+                  data-material-phase="t"
                   opacity={active === "t" ? 1 : 0.28}
                   className="motion-safe:transition-opacity"
                 >
@@ -530,6 +540,7 @@ function CompositionSection() {
                   stroke="#c9aaff"
                   strokeWidth="2"
                   fill="#534589"
+                  data-material-phase="m"
                   opacity={active === "m" ? 1 : 0.25}
                   className="motion-safe:transition-opacity"
                 >
@@ -537,6 +548,7 @@ function CompositionSection() {
                 </g>
                 <g
                   fill="#ffcc70"
+                  data-material-phase="p"
                   opacity={active === "p" ? 1 : 0.24}
                   className="motion-safe:transition-opacity"
                 >
@@ -553,6 +565,7 @@ function CompositionSection() {
                   stroke="#ff98c9"
                   strokeWidth="2"
                   fill="#fff3f9"
+                  data-material-phase="c"
                   opacity={active === "c" ? 1 : 0.2}
                   className="motion-safe:transition-opacity"
                 >
@@ -577,6 +590,17 @@ function CompositionSection() {
                 </text>
               </svg>
             </div>
+
+            <p
+              data-visual-coach={active}
+              aria-live="polite"
+              className="mt-3 text-sm leading-relaxed text-white/80"
+            >
+              <span className="mr-2 font-mono text-[10px] tracking-[0.17em] text-[#45e8d8]">
+                LOOK
+              </span>
+              {COMPOSITION_VISUAL_CUE[active]}
+            </p>
 
             <motion.div
               key={selected?.m}
@@ -604,6 +628,7 @@ function CompositionSection() {
               return (
                 <motion.button
                   key={item.m}
+                  data-phase-choice={item.m}
                   type="button"
                   onClick={() => {
                     setActive(item.m);

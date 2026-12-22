@@ -641,6 +641,86 @@ try {
     );
   }
 
+  async function verifyCompositionCoaching(mode) {
+    const results = [];
+    for (const [phase, cue] of [
+      ["q", "tan fiber lines"],
+      ["t", "teal faceted forms"],
+      ["m", "violet crystalline forms"],
+      ["p", "small gold particles"],
+      ["c", "pink points"],
+    ]) {
+      const point = await cdp.eval(`(() => {
+        const choice = document.querySelector('[data-phase-choice="${phase}"]');
+        if (!choice) return null;
+        choice.scrollIntoView({block:"center",behavior:"instant"});
+        if ("${mode}" === "keyboard") { choice.focus({preventScroll:true}); if(document.activeElement!==choice)return null; }
+        const r=choice.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+        return choice.contains(document.elementFromPoint(x,y)) ? {x,y}:null;
+      })()`);
+      if (!point) throw new Error("Composition choice unreachable " + phase);
+      if (mode === "keyboard") {
+        for (const type of ["keyDown", "keyUp"]) {
+          await cdp.send("Input.dispatchKeyEvent", {
+            type,
+            key: " ",
+            code: "Space",
+            windowsVirtualKeyCode: 32,
+          });
+        }
+      } else {
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [point],
+        });
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      }
+      let state;
+      for (let i = 0; i < 30; i++) {
+        state = await cdp.eval(`(() => {
+          const label=document.querySelector('[data-visual-coach]');
+          const choice=document.querySelector('[data-phase-choice="${phase}"]');
+          const highlighted=document.querySelector('[data-material-phase="${phase}"]');
+          return {
+            active: label?.dataset.visualCoach,
+            text:label?.textContent.includes("${cue}"),
+            pressed:choice?.getAttribute("aria-pressed")==="true",
+            highlighted:highlighted?.getAttribute("opacity")==="1",
+            overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth
+          };
+        })()`);
+        if (
+          state.active === phase &&
+          state.text &&
+          state.pressed &&
+          state.highlighted &&
+          !state.overflow
+        )
+          break;
+        await sleep(80);
+      }
+      if (
+        state?.active !== phase ||
+        !state.text ||
+        !state.pressed ||
+        !state.highlighted ||
+        state.overflow
+      )
+        throw new Error(
+          "Composition visual-cue mismatch " +
+            phase +
+            ": " +
+            JSON.stringify(state)
+        );
+      results.push({ phase, ...state });
+    }
+    return results;
+  }
+
+  const compositionMobile = await verifyCompositionCoaching("touch");
   const footerMobile = await verifyFooterLinks("touch");
   await cdp.send("Page.navigate", { url: BASE + "?footer-audit=mobile#ip" });
   const footerMobileDirect = await waitForFooterArrival("ip");
@@ -652,6 +732,7 @@ try {
     mobile: false,
   });
   await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  const compositionDesktop = await verifyCompositionCoaching("keyboard");
   const footerDesktop = await verifyFooterLinks("keyboard");
   await cdp.send("Page.navigate", {
     url: BASE + "?footer-audit=desktop#tech",
@@ -660,6 +741,8 @@ try {
 
   const report = {
     navigation,
+    compositionMobile,
+    compositionDesktop,
     cinematicDesktop,
     cinematicMobile,
     footerMobile,
