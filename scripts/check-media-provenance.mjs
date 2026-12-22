@@ -9,6 +9,10 @@ const photos = JSON.parse(
   readFileSync("client/public/photography/sources.json", "utf8")
 );
 const photoNames = ["charlotte", "milling", "optic", "quartz"];
+const photoCredits = readFileSync(
+  "client/public/photography/credits.html",
+  "utf8"
+);
 const kindCount = {
   "concept-source-raster": 3,
   "concept-uhd-unverified-source": 2,
@@ -69,6 +73,10 @@ if (Object.values(pending).some(count => count !== 0))
   throw new Error("Editorial media provenance coverage changed");
 
 for (const name of photoNames) {
+  if (photoCredits.split(`href="${name}-3840.webp"`).length !== 2)
+    throw new Error(
+      `Missing or repeated full-resolution photograph link: ${name}`
+    );
   const { sourcePixels, source, credit, license, delivery } = photos[name];
   if (
     sourcePixels[0] < 3840 ||
