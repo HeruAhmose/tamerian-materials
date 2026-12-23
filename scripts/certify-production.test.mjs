@@ -7,9 +7,10 @@ import test from "node:test";
 import { certifyProduction } from "./certify-production.mjs";
 
 const html =
-  '<script src="/assets/current.js"></script><link href="/assets/current.css">';
+  '<!doctype html><html><head><script src="/assets/current.js"></script><link href="/assets/current.css"></head><body></body></html>';
 const files = {
   "/": html,
+  "/remembered/world": html,
   "/assets/current.js": "current JS",
   "/assets/current.css": "current CSS",
 };
@@ -82,4 +83,64 @@ test("rejects a deployment that never converges", async t => {
     certifyProduction(options),
     /did not match the exact build/
   );
+});
+
+test("waits for matching deep HTML without bypassing exact assets", async t => {
+  let deeps = 0;
+  const logs = [];
+  const options = await fixture(t, (req, res) =>
+    res.end(
+      req.url === "/remembered/world" && ++deeps === 1
+        ? html.replace("</body>", "<p>old edge HTML</p></body>")
+        : files[req.url]
+    )
+  );
+  const result = await certifyProduction({
+    ...options,
+    log: s => logs.push(s),
+  });
+  assert.equal(result.attempt, 2);
+  assert.equal(logs.filter(x => x === "TAMERIAN_PUBLIC_SPA=PASS").length, 1);
+});
+
+test("rejects persistent SPA mismatch even when asset references agree", async t => {
+  const logs = [];
+  const options = await fixture(t, (req, res) =>
+    res.end(
+      req.url === "/remembered/world"
+        ? html.replace("</body>", "<p>different</p></body>")
+        : files[req.url]
+    )
+  );
+  await assert.rejects(
+    certifyProduction({ ...options, log: s => logs.push(s) }),
+    e => /SPA root and deep route returned different HTML/.test(e.cause.message)
+  );
+  assert.ok(!logs.some(x => x.endsWith("=PASS")));
+});
+
+test("rejects equal non-HTML responses even with expected asset references", async t => {
+  const options = await fixture(t, (req, res) =>
+    res.end(
+      req.url === "/" || req.url === "/remembered/world"
+        ? html.replace(/<\/?html>/g, "")
+        : files[req.url]
+    )
+  );
+  await assert.rejects(certifyProduction(options), e =>
+    /did not return an HTML document/.test(e.cause.message)
+  );
+});
+
+test("rejects persistent deep HTTP errors without success markers", async t => {
+  const logs = [];
+  const options = await fixture(t, (req, res) => {
+    if (req.url === "/remembered/world") res.writeHead(503).end("Unavailable");
+    else res.end(files[req.url]);
+  });
+  await assert.rejects(
+    certifyProduction({ ...options, log: s => logs.push(s) }),
+    e => /HTTP 503/.test(e.cause.message)
+  );
+  assert.ok(!logs.some(x => x.endsWith("=PASS")));
 });

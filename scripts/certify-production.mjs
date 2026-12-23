@@ -39,7 +39,18 @@ export async function certifyProduction({
   log(`GITHUB_SHA=${process.env.GITHUB_SHA ?? "local"}`);
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
-      const live = assets((await fetchBytes("/")).toString("utf8"));
+      const [root, deep] = await Promise.all([
+        fetchBytes("/"),
+        fetchBytes("/remembered/world"),
+      ]);
+      if (!root.equals(deep)) {
+        throw new Error("SPA root and deep route returned different HTML");
+      }
+      const html = root.toString("utf8");
+      if (!/<html(?:\s|>)/i.test(html)) {
+        throw new Error("SPA routes did not return an HTML document");
+      }
+      const live = assets(html);
       for (const kind of ["js", "css"]) {
         if (live[kind] !== built[kind]) {
           throw new Error(
@@ -52,6 +63,7 @@ export async function certifyProduction({
         }
       }
       log(JSON.stringify({ built, sha256: hashes, attempt }));
+      log("TAMERIAN_PUBLIC_SPA=PASS");
       log("TAMERIAN_PUBLIC_PRODUCTION=PASS");
       return { assets: built, hashes, attempt };
     } catch (error) {
