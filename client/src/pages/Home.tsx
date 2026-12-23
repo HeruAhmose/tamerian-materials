@@ -91,7 +91,6 @@ function PatentBar() {
         ["Application", "No. 63/934,269"],
         ["Filed", "Dec 11, 2025"],
         ["Claims", "25"],
-        ["Confirm.", "#6305"],
         ["Filing record", "Provisional application filed"],
       ].map(([k, v], i) => (
         <motion.div
@@ -1430,7 +1429,7 @@ function PatentsSection() {
               ["Filed", "December 11, 2025"],
               ["Inventor", "Jonathan Peoples"],
               ["Claims", "25"],
-              ["Confirm.", "#6305 · Micro Entity"],
+              ["Entity classification", "Micro Entity"],
             ].map(([l, v]) => (
               <div key={l} className="flex gap-2 text-sm">
                 <span
