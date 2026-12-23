@@ -33,17 +33,5 @@ jobs:
         run: pnpm build
       - name: Certify first-party visuals and evidence boundaries
         run: pnpm check:truth -- --dist
-      - name: Require live immutable assets to equal exact main build
+      - name: Require live SPA and immutable assets to equal exact main build
         run: node scripts/certify-production.mjs
-
-      - name: Public SPA smoke
-        shell: bash
-        run: |
-          set -euo pipefail
-          base='https://tamerian-materials.com'
-          curl --fail --silent --show-error --location "$base/" > /tmp/root.html
-          curl --fail --silent --show-error --location "$base/remembered/world" > /tmp/deep.html
-          grep -qi '<html' /tmp/root.html
-          grep -qi '<html' /tmp/deep.html
-          cmp -s /tmp/root.html /tmp/deep.html
-          echo 'TAMERIAN_PUBLIC_SPA=PASS'
