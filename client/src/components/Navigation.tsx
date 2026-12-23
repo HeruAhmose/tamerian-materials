@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type MouseEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSound } from "@/contexts/SoundContext";
 
@@ -33,13 +33,37 @@ export default function Navigation({ visible }: { visible: boolean }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollTo = (href: string) => {
+  const navigateSection = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+
+    const hash = event.currentTarget.hash;
+    const section = document.getElementById(hash.slice(1));
+    if (!section) return;
+
+    event.preventDefault();
     play("click");
-    const el = document.querySelector(href);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-      setMobileOpen(false);
+    if (window.location.hash !== hash) {
+      window.history.pushState(null, "", hash);
     }
+    setMobileOpen(false);
+
+    const heading = section.querySelector<HTMLElement>("h1, h2") ?? section;
+    if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    section.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+      block: "start",
+    });
   };
 
   if (!visible) return null;
@@ -63,10 +87,7 @@ export default function Navigation({ visible }: { visible: boolean }) {
         {/* Logo */}
         <a
           href="#hero"
-          onClick={e => {
-            e.preventDefault();
-            scrollTo("#hero");
-          }}
+          onClick={navigateSection}
           className="flex items-center gap-3 group"
         >
           <svg viewBox="0 0 32 32" fill="none" className="w-8 h-8">
@@ -101,10 +122,7 @@ export default function Navigation({ visible }: { visible: boolean }) {
             <li key={link.id}>
               <a
                 href={link.href}
-                onClick={e => {
-                  e.preventDefault();
-                  scrollTo(link.href);
-                }}
+                onClick={navigateSection}
                 onMouseEnter={() => play("hover")}
                 className="relative text-xs font-semibold tracking-[0.08em] uppercase transition-colors duration-300"
                 style={{
@@ -129,10 +147,7 @@ export default function Navigation({ visible }: { visible: boolean }) {
         {/* CTA */}
         <a
           href="#contact"
-          onClick={e => {
-            e.preventDefault();
-            scrollTo("#contact");
-          }}
+          onClick={navigateSection}
           onMouseEnter={() => play("hover")}
           className="hidden md:block relative text-xs font-bold tracking-[0.1em] uppercase overflow-hidden group/btn"
           style={{
@@ -191,10 +206,7 @@ export default function Navigation({ visible }: { visible: boolean }) {
               <motion.a
                 key={link.id}
                 href={link.href}
-                onClick={e => {
-                  e.preventDefault();
-                  scrollTo(link.href);
-                }}
+                onClick={navigateSection}
                 className="text-xl font-semibold tracking-wider uppercase"
                 style={{
                   fontFamily: "'Playfair Display', serif",
@@ -209,10 +221,7 @@ export default function Navigation({ visible }: { visible: boolean }) {
             ))}
             <motion.a
               href="#contact"
-              onClick={e => {
-                e.preventDefault();
-                scrollTo("#contact");
-              }}
+              onClick={navigateSection}
               className="mt-4 text-sm font-bold tracking-[0.1em] uppercase px-8 py-3"
               style={{ border: "1px solid #45e8d8", color: "#45e8d8" }}
               initial={{ opacity: 0 }}
