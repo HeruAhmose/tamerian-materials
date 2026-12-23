@@ -1875,16 +1875,26 @@ export default function Home() {
   useEffect(() => {
     const focusChapter = (initialArrival: boolean) => {
       const hash = window.location.hash;
+      const initialChapters = [
+        "#hero",
+        "#comp",
+        "#energy",
+        "#mfg",
+        "#quantum",
+        "#apps",
+        "#about",
+        "#contact",
+      ];
       if (
         hash !== "#tech" &&
-        (!initialArrival || !["#energy", "#quantum"].includes(hash))
+        (!initialArrival || !initialChapters.includes(hash))
       )
         return;
       const chapter = document.getElementById(hash.slice(1));
       if (initialArrival) {
         chapter?.scrollIntoView({ block: "start", behavior: "instant" });
       }
-      const heading = chapter?.querySelector("h2");
+      const heading = chapter?.querySelector<HTMLElement>("h1, h2");
       if (heading) {
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
