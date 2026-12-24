@@ -29,6 +29,7 @@ class SoundEngine {
   private _muted = true;
   private _initialized = false;
   private _volume = 0.35;
+  private consentEpoch = 0;
 
   get muted() {
     return this._muted;
@@ -38,45 +39,82 @@ class SoundEngine {
     return this._initialized;
   }
 
-  async init() {
-    if (this._initialized) return;
-    try {
-      this.ctx = new AudioContext();
-      this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this._muted ? 0 : this._volume;
-      this.masterGain.connect(this.ctx.destination);
-      this._initialized = true;
-    } catch {
-      console.warn("Web Audio API not available");
+  private revoke() {
+    const ctx = this.ctx;
+    const bus = this.masterGain;
+    // Gate callbacks first and disconnect the old graph synchronously.
+    this._muted = true;
+    this._initialized = false;
+    this.ctx = null;
+    this.masterGain = null;
+    if (bus && ctx) {
+      try {
+        bus.gain.cancelScheduledValues(ctx.currentTime);
+        bus.gain.setValueAtTime(0, ctx.currentTime);
+      } catch {}
+      try {
+        bus.disconnect();
+      } catch {}
     }
+    try {
+      this.stopAmbient();
+    } catch {}
+    // A closed context also releases any earlier source still scheduled.
+    if (ctx && ctx.state !== "closed") {
+      try {
+        void ctx.close().catch(() => {});
+      } catch {}
+    }
+  }
+
+  async setMuted(muted: boolean): Promise<boolean> {
+    const intent = ++this.consentEpoch;
+    this.revoke();
+    if (muted) return true;
+    try {
+      // Only the explicit consent control invokes this method. A new graph
+      // cannot reconnect sources from the previous consent session.
+      const ctx = new AudioContext();
+      this.ctx = ctx;
+      if (ctx.state === "suspended") await ctx.resume();
+      if (intent !== this.consentEpoch || this.ctx !== ctx) return this._muted;
+      if (ctx.state !== "running") {
+        this.revoke();
+        return true;
+      }
+      const bus = ctx.createGain();
+      this.masterGain = bus;
+      bus.gain.value = this._volume;
+      bus.connect(ctx.destination);
+      this._initialized = true;
+      this._muted = false;
+    } catch {
+      // A denied resume cannot reactivate a newer or revoked intent.
+      if (intent === this.consentEpoch) this.revoke();
+    }
+    return this._muted;
   }
 
   setVolume(v: number) {
     this._volume = Math.max(0, Math.min(1, v));
-    if (this.masterGain) {
+    if (!this._muted && this.masterGain && this.ctx) {
       this.masterGain.gain.setTargetAtTime(
-        this._muted ? 0 : this._volume,
-        this.ctx!.currentTime,
+        this._volume,
+        this.ctx.currentTime,
         0.05
       );
     }
   }
 
-  toggleMute() {
-    this._muted = !this._muted;
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(
-        this._muted ? 0 : this._volume,
-        this.ctx.currentTime,
-        0.08
-      );
-    }
-    return this._muted;
-  }
-
   play(type: SoundType) {
-    if (!this.ctx || !this.masterGain || this._muted) return;
-    if (this.ctx.state === "suspended") this.ctx.resume();
+    // Never attempt resume from ordinary navigation or delayed cue callbacks.
+    if (
+      !this.ctx ||
+      !this.masterGain ||
+      this._muted ||
+      this.ctx.state !== "running"
+    )
+      return;
 
     switch (type) {
       case "intro_rumble":
@@ -515,12 +553,8 @@ class SoundEngine {
   }
 
   destroy() {
-    this.stopAmbient();
-    if (this.ctx) {
-      this.ctx.close();
-      this.ctx = null;
-    }
-    this._initialized = false;
+    ++this.consentEpoch;
+    this.revoke();
   }
 }
 

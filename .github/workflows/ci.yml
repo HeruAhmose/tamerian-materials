@@ -44,6 +44,9 @@ jobs:
       - name: Production certification convergence and negative controls
         run: node --test scripts/certify-production.test.mjs
 
+      - name: Native sound consent (inert graph only)
+        run: node --experimental-strip-types --test scripts/native-sound-consent.test.mjs
+
       - name: Production SPA server smoke
         run: |
           set -euo pipefail
