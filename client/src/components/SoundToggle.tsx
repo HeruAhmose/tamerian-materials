@@ -5,7 +5,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useSound } from "@/contexts/SoundContext";
 
 export default function SoundToggle() {
-  const { toggleMute, muted, initialized } = useSound();
+  const { toggleMute, muted, pending } = useSound();
+  const label = pending
+    ? "Cancel sound activation"
+    : muted
+      ? "Enable sounds"
+      : "Mute sounds";
 
   return (
     <motion.button
@@ -24,14 +29,11 @@ export default function SoundToggle() {
         borderColor: "rgba(69,232,216,0.4)",
         boxShadow: "0 0 20px rgba(69,232,216,0.15)",
       }}
-      aria-label={
-        !initialized ? "Enable sounds" : muted ? "Enable sounds" : "Mute sounds"
-      }
+      aria-label={label}
+      aria-busy={pending}
       aria-pressed={!muted}
       data-tamerian-sound={muted ? "off" : "on"}
-      title={
-        !initialized ? "Enable sounds" : muted ? "Enable sounds" : "Mute sounds"
-      }
+      title={label}
     >
       <AnimatePresence mode="wait">
         {muted ? (
