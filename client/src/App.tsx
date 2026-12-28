@@ -5,12 +5,13 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { SoundProvider } from "./contexts/SoundContext";
 import Home from "./pages/Home";
+import NotFound from "./pages/NotFound";
 
 function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
-      <Route component={Home} />
+      <Route component={NotFound} />
     </Switch>
   );
 }
