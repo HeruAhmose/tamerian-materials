@@ -787,7 +787,8 @@ try {
         link.focus();
         return document.activeElement === link;
       })()`);
-      if (!focused) throw new Error("Home recovery link could not receive focus");
+      if (!focused)
+        throw new Error("Home recovery link could not receive focus");
       for (const type of ["rawKeyDown", "keyUp"])
         await cdp.send("Input.dispatchKeyEvent", {
           type,
