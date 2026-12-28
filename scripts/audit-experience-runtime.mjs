@@ -739,7 +739,96 @@ try {
   });
   const footerDesktopDirect = await waitForFooterArrival("tech");
 
+  // Exercise the actual built Express SPA fallback, not a static-server 404.
+  // The client must offer explicit recovery instead of silently displaying Home.
+  async function verifyNotFound(path, width, input) {
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: input === "touch",
+    });
+    await cdp.send("Emulation.setTouchEmulationEnabled", {
+      enabled: input === "touch",
+    });
+    await cdp.send("Page.navigate", { url: BASE + path.slice(1) });
+    let state = null;
+    for (let attempt = 0; attempt < 80; attempt++) {
+      try {
+        state = await cdp.eval(`(() => {
+          const main = document.querySelector('main[data-tm-not-found]');
+          const heading = main?.querySelector('h1');
+          const link = main?.querySelector('a[data-tm-home-recovery]');
+          return {
+            path: location.pathname,
+            heading: heading?.getAttribute('aria-label') || heading?.textContent || null,
+            recovery: link?.getAttribute('href') || null,
+            overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
+          };
+        })()`);
+      } catch {}
+      if (state?.path === path && state.heading?.includes("Page Not Found"))
+        break;
+      await sleep(125);
+    }
+    if (
+      state?.path !== path ||
+      !state.heading?.includes("Page Not Found") ||
+      state.recovery !== "/" ||
+      state.overflow > 1
+    )
+      throw new Error(
+        "Missing-route recovery not rendered: " + JSON.stringify(state)
+      );
+
+    if (input === "keyboard") {
+      const focused = await cdp.eval(`(() => {
+        const link = document.querySelector('a[data-tm-home-recovery]');
+        link.focus();
+        return document.activeElement === link;
+      })()`);
+      if (!focused) throw new Error("Home recovery link could not receive focus");
+      for (const type of ["rawKeyDown", "keyUp"])
+        await cdp.send("Input.dispatchKeyEvent", {
+          type,
+          key: "Enter",
+          code: "Enter",
+          windowsVirtualKeyCode: 13,
+        });
+    } else {
+      const point = await cdp.eval(`(() => {
+        const r = document.querySelector('a[data-tm-home-recovery]').getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      })()`);
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [point],
+      });
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+    }
+    let recovered = false;
+    for (let attempt = 0; attempt < 80; attempt++) {
+      try {
+        recovered = await cdp.eval(`location.pathname === "/" &&
+          !document.querySelector('[data-tm-not-found]') &&
+          Boolean(document.querySelector('[data-tamerian-sound]'))`);
+      } catch {}
+      if (recovered) break;
+      await sleep(125);
+    }
+    if (!recovered) throw new Error("Home recovery failed from " + path);
+    return { path, width, input, ...state, recovered };
+  }
+  const notFoundRecovery = [
+    await verifyNotFound("/404", 1440, "keyboard"),
+    await verifyNotFound("/qa-unmatched-route", 390, "touch"),
+  ];
+
   const report = {
+    notFoundRecovery,
     navigation,
     compositionMobile,
     compositionDesktop,
