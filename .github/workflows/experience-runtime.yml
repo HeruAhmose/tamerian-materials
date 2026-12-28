@@ -39,11 +39,11 @@ jobs:
         run: |
           pnpm audit --audit-level=high
           pnpm run ci
-      - name: Launch static server and Chrome
+      - name: Launch built SPA server and Chrome
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m http.server 4188 --directory dist/public >/tmp/tamerian-http.log 2>&1 &
+          PORT=4188 NODE_ENV=production node dist/index.js >/tmp/tamerian-http.log 2>&1 &
           echo $! >/tmp/tamerian-http.pid
           rm -rf /tmp/tamerian-experience-chrome
           chrome="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
