@@ -170,6 +170,7 @@ export default function Navigation({ visible }: { visible: boolean }) {
             play("click");
           }}
           aria-label="Menu"
+          aria-expanded={mobileOpen}
         >
           <motion.span
             className="block w-6 h-[2px]"
