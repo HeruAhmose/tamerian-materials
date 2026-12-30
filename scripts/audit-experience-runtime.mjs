@@ -988,15 +988,38 @@ try {
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await sleep(400);
-    const toggle = await cdp.eval(`(() => {
-      if (document.querySelector('dialog[open]')) throw Error('Portal still open');
-      const button = document.querySelector('button[aria-label="Menu"]');
-      const r = button.getBoundingClientRect();
-      const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      return { x, y, open:button.getAttribute("aria-expanded")==="true", hit: button.contains(document.elementFromPoint(x,y)) };
-    })()`);
-    if (!toggle.hit || toggle.open)
+    let toggle = null;
+    let stableToggle = false;
+    // The entrance nav has a real slide-in; wait only for its actual stable
+    // hit target, not an arbitrary sleep or a skipped control.
+    for (let attempt = 0; attempt < 48; attempt++) {
+      const current = await cdp.eval(`(() => {
+        if (document.querySelector('dialog[open]')) throw Error('Portal still open');
+        const button = document.querySelector('button[aria-label="Menu"]');
+        if (!button) return null;
+        const r = button.getBoundingClientRect();
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        return { x, y, open:button.getAttribute("aria-expanded")==="true",
+          fit:r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,
+          hit: button.contains(document.elementFromPoint(x,y)) };
+      })()`);
+      if (current?.open) throw Error("Mobile menu unexpectedly open " + width);
+      if (
+        current?.fit &&
+        current.hit &&
+        toggle?.fit &&
+        toggle.hit &&
+        Math.abs(current.x - toggle.x) < 0.5 &&
+        Math.abs(current.y - toggle.y) < 0.5
+      ) {
+        toggle = current;
+        stableToggle = true;
+        break;
+      }
+      toggle = current;
+      await sleep(125);
+    }
+    if (!stableToggle || !toggle?.hit || toggle.open)
       throw Error(
         "Mobile menu toggle initial hit/state failure " +
           width +
