@@ -1285,7 +1285,122 @@ try {
     JSON.stringify({ sectionRail, railFocus, railDestination })
   );
 
+  // At the bottom of a short page, fixed controls must not cover a footer
+  // link that can no longer be scrolled upward. Check all four actual links.
+  const footerClearance = [];
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [740, 360],
+    [1440, 900],
+  ]) {
+    const touch = width < 1024;
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: touch });
+    for (const [label, id] of [
+      ["Technology", "tech"],
+      ["Patents", "ip"],
+      ["About", "about"],
+      ["Contact", "contact"],
+    ]) {
+      await cdp.eval(
+        `window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'})`
+      );
+      await sleep(500);
+      const point = await cdp.eval(`(() => {
+        const a=[...document.querySelectorAll('footer a')].find(a=>a.textContent.trim()===${JSON.stringify(label)});
+        if(!a || a.getAttribute('href')!==('#'+${JSON.stringify(id)})) throw Error('Footer link identity mismatch');
+        a.scrollIntoView({block:'center',behavior:'instant'});
+        if(!${JSON.stringify(touch)}) a.focus({preventScroll:true});
+        const r=a.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+        const hit=document.elementFromPoint(x,y);
+        window.__footerClearance=null;
+        a.addEventListener('click',event=>{
+          window.__footerClearance={trusted:event.isTrusted,href:a.getAttribute('href')};
+        },{once:true});
+        return {x,y,fit:r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,
+          hit:a.contains(hit),focus:document.activeElement===a,blocker:hit?.closest('button')?.getAttribute('aria-label')||hit?.className?.toString()};
+      })()`);
+      if (!point.fit || !point.hit || (!touch && !point.focus))
+        throw Error(
+          "Footer control blocked " +
+            width +
+            "x" +
+            height +
+            " " +
+            label +
+            ": " +
+            JSON.stringify(point)
+        );
+      if (touch) {
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x: point.x, y: point.y }],
+        });
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      } else {
+        await cdp.send("Input.dispatchKeyEvent", {
+          type: "rawKeyDown",
+          key: "Enter",
+          code: "Enter",
+          windowsVirtualKeyCode: 13,
+        });
+        await cdp.send("Input.dispatchKeyEvent", {
+          type: "keyUp",
+          key: "Enter",
+          code: "Enter",
+          windowsVirtualKeyCode: 13,
+        });
+      }
+      let arrival;
+      for (let attempt = 0; attempt < 40; attempt++) {
+        arrival = await cdp.eval(`(() => {
+          const section=document.getElementById(${JSON.stringify(id)});
+          const r=section.getBoundingClientRect();
+          return {activation:window.__footerClearance,hash:location.hash,visible:r.bottom>0&&r.top<innerHeight,top:r.top};
+        })()`);
+        if (
+          arrival.activation?.trusted &&
+          arrival.hash === "#" + id &&
+          arrival.visible
+        )
+          break;
+        await sleep(125);
+      }
+      if (
+        !arrival.activation?.trusted ||
+        arrival.activation.href !== "#" + id ||
+        arrival.hash !== "#" + id ||
+        !arrival.visible
+      )
+        throw Error(
+          "Footer native arrival failed " +
+            width +
+            " " +
+            label +
+            ": " +
+            JSON.stringify(arrival)
+        );
+      footerClearance.push({ width, height, label, point, arrival });
+    }
+  }
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await cdp.send("Emulation.clearDeviceMetricsOverride");
+  console.log(
+    "FOOTER_FIXED_CONTROL_CLEARANCE=PASS",
+    JSON.stringify(footerClearance)
+  );
+
   const report = {
+    footerClearance,
     sectionRail,
     railFocus,
     railDestination,

@@ -1765,8 +1765,11 @@ function ContactSection() {
 function Footer() {
   return (
     <footer
-      className="relative z-10 flex flex-col md:flex-row justify-between items-center px-[7vw] py-8 gap-4"
-      style={{ borderTop: "1px solid var(--bd)" }}
+      className="relative z-10 flex flex-col md:flex-row justify-between items-center px-[7vw] pt-8 gap-4"
+      style={{
+        borderTop: "1px solid var(--bd)",
+        paddingBottom: "calc(7rem + env(safe-area-inset-bottom, 0px))",
+      }}
     >
       <span
         className="text-[0.6rem] font-medium"
