@@ -994,9 +994,15 @@ try {
       const button = document.querySelector('button[aria-label="Menu"]');
       const r = button.getBoundingClientRect();
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      return { x, y, hit: button.contains(document.elementFromPoint(x,y)) };
+      return { x, y, open:button.getAttribute("aria-expanded")==="true", hit: button.contains(document.elementFromPoint(x,y)) };
     })()`);
-    if (!toggle.hit) throw Error("Mobile menu toggle hit failure " + width);
+    if (!toggle.hit || toggle.open)
+      throw Error(
+        "Mobile menu toggle initial hit/state failure " +
+          width +
+          ": " +
+          JSON.stringify(toggle)
+      );
     await cdp.send("Input.dispatchMouseEvent", {
       type: "mousePressed",
       button: "left",
@@ -1012,6 +1018,12 @@ try {
       y: toggle.y,
     });
     await sleep(950);
+    if (
+      !(await cdp.eval(
+        `document.querySelector('button[aria-label="Menu"]').getAttribute("aria-expanded")==="true"`
+      ))
+    )
+      throw Error("Mobile menu never opened " + width);
     const controls = await cdp.eval(`(() => {
       const menu = document.querySelector('button[aria-label="Menu"]').closest('nav').nextElementSibling;
       const targets = [...menu.querySelectorAll('a[href],button')];
@@ -1087,21 +1099,32 @@ try {
           JSON.stringify(activations)
       );
     menuResults.push({ width, height, controls, activations });
+    const closePoint = await cdp.eval(
+      `(() => {const button=document.querySelector('button[aria-label="Menu"]');const r=button.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,open:button.getAttribute("aria-expanded")==="true"};})()`
+    );
+    if (!closePoint.open)
+      throw Error("Menu closed unexpectedly before close control " + width);
     await cdp.send("Input.dispatchMouseEvent", {
       type: "mousePressed",
       button: "left",
       clickCount: 1,
-      x: toggle.x,
-      y: toggle.y,
+      x: closePoint.x,
+      y: closePoint.y,
     });
     await cdp.send("Input.dispatchMouseEvent", {
       type: "mouseReleased",
       button: "left",
       clickCount: 1,
-      x: toggle.x,
-      y: toggle.y,
+      x: closePoint.x,
+      y: closePoint.y,
     });
     await sleep(500);
+    if (
+      !(await cdp.eval(
+        `document.querySelector('button[aria-label="Menu"]').getAttribute("aria-expanded")==="false"`
+      ))
+    )
+      throw Error("Menu close control did not close " + width);
   }
   await cdp.send("Emulation.clearDeviceMetricsOverride");
   console.log(
