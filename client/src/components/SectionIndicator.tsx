@@ -3,7 +3,7 @@
  * Appears on the right edge of the screen on desktop
  */
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 const SECTIONS = [
   { id: "hero", label: "Hero" },
@@ -21,6 +21,7 @@ const SECTIONS = [
 export default function SectionIndicator() {
   const [active, setActive] = useState("hero");
   const [show, setShow] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -34,32 +35,43 @@ export default function SectionIndicator() {
       });
       setActive(current);
     };
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const scrollTo = (id: string) => {
-    document.querySelector(`#${id}`)?.scrollIntoView({ behavior: "smooth" });
+    const section = document.getElementById(id);
+    if (!section) return;
+    const heading = section.querySelector<HTMLElement>("h1, h2") ?? section;
+    if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    section.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth" });
   };
 
+  if (!show) return null;
+
   return (
-    <motion.div
+    <motion.nav
+      aria-label="Section navigation"
       className="fixed right-4 top-1/2 -translate-y-1/2 z-50 hidden lg:flex flex-col gap-3 items-end"
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: show ? 1 : 0, x: show ? 0 : 20 }}
-      transition={{ duration: 0.4 }}
+      initial={reducedMotion ? false : { opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: reducedMotion ? 0 : 0.4 }}
     >
       {SECTIONS.map(s => {
         const isActive = active === s.id;
         return (
           <button
             key={s.id}
-            className="group flex items-center gap-2 bg-transparent border-0 p-0"
+            className="group flex items-center gap-2 bg-transparent border-0 p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#45e8d8]"
             onClick={() => scrollTo(s.id)}
             title={s.label}
+            aria-label={s.label}
+            aria-current={isActive ? "location" : undefined}
           >
             <span
-              className="text-[0.55rem] font-semibold tracking-[0.1em] uppercase opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap"
+              className="text-[0.55rem] font-semibold tracking-[0.1em] uppercase opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 motion-reduce:transition-none whitespace-nowrap"
               style={{
                 fontFamily: "'JetBrains Mono', monospace",
                 color: isActive ? "#45e8d8" : "var(--t3)",
@@ -77,11 +89,11 @@ export default function SectionIndicator() {
                 width: isActive ? 12 : 6,
                 height: isActive ? 6 : 6,
               }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: reducedMotion ? 0 : 0.2 }}
             />
           </button>
         );
       })}
-    </motion.div>
+    </motion.nav>
   );
 }

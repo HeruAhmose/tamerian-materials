@@ -988,15 +988,38 @@ try {
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await sleep(400);
-    const toggle = await cdp.eval(`(() => {
-      if (document.querySelector('dialog[open]')) throw Error('Portal still open');
-      const button = document.querySelector('button[aria-label="Menu"]');
-      const r = button.getBoundingClientRect();
-      const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      return { x, y, open:button.getAttribute("aria-expanded")==="true", hit: button.contains(document.elementFromPoint(x,y)) };
-    })()`);
-    if (!toggle.hit || toggle.open)
+    let toggle = null;
+    let stableToggle = false;
+    // The entrance nav has a real slide-in; wait only for its actual stable
+    // hit target, not an arbitrary sleep or a skipped control.
+    for (let attempt = 0; attempt < 48; attempt++) {
+      const current = await cdp.eval(`(() => {
+        if (document.querySelector('dialog[open]')) throw Error('Portal still open');
+        const button = document.querySelector('button[aria-label="Menu"]');
+        if (!button) return null;
+        const r = button.getBoundingClientRect();
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        return { x, y, open:button.getAttribute("aria-expanded")==="true",
+          fit:r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,
+          hit: button.contains(document.elementFromPoint(x,y)) };
+      })()`);
+      if (current?.open) throw Error("Mobile menu unexpectedly open " + width);
+      if (
+        current?.fit &&
+        current.hit &&
+        toggle?.fit &&
+        toggle.hit &&
+        Math.abs(current.x - toggle.x) < 0.5 &&
+        Math.abs(current.y - toggle.y) < 0.5
+      ) {
+        toggle = current;
+        stableToggle = true;
+        break;
+      }
+      toggle = current;
+      await sleep(125);
+    }
+    if (!stableToggle || !toggle?.hit || toggle.open)
       throw Error(
         "Mobile menu toggle initial hit/state failure " +
           width +
@@ -1132,7 +1155,140 @@ try {
     JSON.stringify(menuResults)
   );
 
+  // The desktop section rail must not expose invisible, offscreen tab stops.
+  await cdp.send("Emulation.setDeviceMetricsOverride", {
+    width: 1440,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await cdp.eval(`window.scrollTo({top:0,behavior:'instant'})`);
+  await sleep(500);
+  if (await cdp.eval(`Boolean(document.querySelector('button[title="Hero"]'))`))
+    throw new Error("Section navigation is mounted while hidden at the top");
+  await cdp.eval(`window.scrollTo({top:700,behavior:'instant'})`);
+  await sleep(500);
+  const sectionRail = await cdp.eval(`(() => {
+    const nav = document.querySelector('nav[aria-label="Section navigation"]');
+    if (!nav) throw Error('Section navigation missing after scrolling');
+    const buttons = [...nav.querySelectorAll('button')];
+    return buttons.map(a => {
+      const r=a.getBoundingClientRect();
+      return {name:a.getAttribute('aria-label'),fit:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1,hit:a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+    });
+  })()`);
+  const expectedSectionNames = [
+    "Hero",
+    "Technology",
+    "Material",
+    "Energy",
+    "Manufacturing",
+    "Quantum",
+    "Applications",
+    "Patents",
+    "About",
+    "Contact",
+  ];
+  if (
+    JSON.stringify(sectionRail.map(a => a.name)) !==
+      JSON.stringify(expectedSectionNames) ||
+    sectionRail.some(a => !a.fit || !a.hit)
+  )
+    throw new Error(
+      "Section navigation control reachability failed: " +
+        JSON.stringify(sectionRail)
+    );
+  await cdp.eval(
+    `document.querySelector('nav[aria-label="Section navigation"] button').focus({preventScroll:true})`
+  );
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Tab",
+    code: "Tab",
+    windowsVirtualKeyCode: 9,
+  });
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Tab",
+    code: "Tab",
+    windowsVirtualKeyCode: 9,
+  });
+  await sleep(300);
+  const railFocus = await cdp.eval(`(() => {
+    const a=document.activeElement;
+    return {name:a?.getAttribute('aria-label'),focusVisible:a?.matches(':focus-visible'),labelOpacity:getComputedStyle(a.querySelector('span')).opacity};
+  })()`);
+  if (
+    railFocus.name !== "Technology" ||
+    !railFocus.focusVisible ||
+    railFocus.labelOpacity !== "1"
+  )
+    throw new Error(
+      "Section navigation keyboard label failed: " + JSON.stringify(railFocus)
+    );
+  await cdp.eval(`(() => {
+    const a=document.activeElement;
+    window.__railActivation=null;
+    a.addEventListener('click',event=>{
+      window.__railActivation={trusted:event.isTrusted,defaultPrevented:event.defaultPrevented,name:a.getAttribute('aria-label')};
+    },{once:true});
+  })()`);
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Enter",
+    code: "Enter",
+    text: "\r",
+    unmodifiedText: "\r",
+    windowsVirtualKeyCode: 13,
+  });
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Enter",
+    code: "Enter",
+    windowsVirtualKeyCode: 13,
+  });
+  let railDestination;
+  for (let attempt = 0; attempt < 32; attempt++) {
+    railDestination = await cdp.eval(`(() => {
+      const section=document.getElementById('tech');
+      const r=section.getBoundingClientRect();
+      return {activation:window.__railActivation,focused:section.contains(document.activeElement),active:document.activeElement?.outerHTML?.slice(0,160),top:r.top,visible:r.top>=-1&&r.top<innerHeight,scrollY};
+    })()`);
+    if (
+      railDestination.activation?.trusted &&
+      railDestination.focused &&
+      railDestination.visible
+    )
+      break;
+    await sleep(125);
+  }
+  if (
+    !railDestination.activation?.trusted ||
+    railDestination.activation.defaultPrevented ||
+    railDestination.activation.name !== "Technology" ||
+    !railDestination.focused ||
+    !railDestination.visible
+  )
+    throw new Error(
+      "Section navigation keyboard destination failed: " +
+        JSON.stringify(railDestination)
+    );
+  await cdp.eval(`window.scrollTo({top:0,behavior:'instant'})`);
+  await sleep(500);
+  if (await cdp.eval(`Boolean(document.querySelector('button[title="Hero"]'))`))
+    throw new Error(
+      "Section navigation retained invisible controls after returning to top"
+    );
+  await cdp.send("Emulation.clearDeviceMetricsOverride");
+  console.log(
+    "SECTION_RAIL_KEYBOARD_REACHABILITY=PASS",
+    JSON.stringify({ sectionRail, railFocus, railDestination })
+  );
+
   const report = {
+    sectionRail,
+    railFocus,
+    railDestination,
     menuResults,
     companionResults,
     notFoundRecovery,
