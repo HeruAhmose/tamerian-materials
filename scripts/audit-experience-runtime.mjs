@@ -1132,7 +1132,116 @@ try {
     JSON.stringify(menuResults)
   );
 
+  // The desktop section rail must not expose invisible, offscreen tab stops.
+  await cdp.send("Emulation.setDeviceMetricsOverride", {
+    width: 1440,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await cdp.eval(`window.scrollTo({top:0,behavior:'instant'})`);
+  await sleep(500);
+  if (await cdp.eval(`Boolean(document.querySelector('button[title="Hero"]'))`))
+    throw new Error("Section navigation is mounted while hidden at the top");
+  await cdp.eval(`window.scrollTo({top:700,behavior:'instant'})`);
+  await sleep(500);
+  const sectionRail = await cdp.eval(`(() => {
+    const nav = document.querySelector('nav[aria-label="Section navigation"]');
+    if (!nav) throw Error('Section navigation missing after scrolling');
+    const buttons = [...nav.querySelectorAll('button')];
+    return buttons.map(a => {
+      const r=a.getBoundingClientRect();
+      return {name:a.getAttribute('aria-label'),fit:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1,hit:a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+    });
+  })()`);
+  const expectedSectionNames = [
+    "Hero",
+    "Technology",
+    "Material",
+    "Energy",
+    "Manufacturing",
+    "Quantum",
+    "Applications",
+    "Patents",
+    "About",
+    "Contact",
+  ];
+  if (
+    JSON.stringify(sectionRail.map(a => a.name)) !==
+      JSON.stringify(expectedSectionNames) ||
+    sectionRail.some(a => !a.fit || !a.hit)
+  )
+    throw new Error(
+      "Section navigation control reachability failed: " +
+        JSON.stringify(sectionRail)
+    );
+  await cdp.eval(
+    `document.querySelector('nav[aria-label="Section navigation"] button').focus({preventScroll:true})`
+  );
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Tab",
+    code: "Tab",
+    windowsVirtualKeyCode: 9,
+  });
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Tab",
+    code: "Tab",
+    windowsVirtualKeyCode: 9,
+  });
+  await sleep(300);
+  const railFocus = await cdp.eval(`(() => {
+    const a=document.activeElement;
+    return {name:a?.getAttribute('aria-label'),focusVisible:a?.matches(':focus-visible'),labelOpacity:getComputedStyle(a.querySelector('span')).opacity};
+  })()`);
+  if (
+    railFocus.name !== "Technology" ||
+    !railFocus.focusVisible ||
+    railFocus.labelOpacity !== "1"
+  )
+    throw new Error(
+      "Section navigation keyboard label failed: " + JSON.stringify(railFocus)
+    );
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Enter",
+    code: "Enter",
+    windowsVirtualKeyCode: 13,
+  });
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Enter",
+    code: "Enter",
+    windowsVirtualKeyCode: 13,
+  });
+  await sleep(400);
+  const railDestination = await cdp.eval(`(() => {
+    const section=document.getElementById('tech');
+    const r=section.getBoundingClientRect();
+    return {focused:section.contains(document.activeElement),top:r.top,visible:r.top>=-1&&r.top<innerHeight};
+  })()`);
+  if (!railDestination.focused || !railDestination.visible)
+    throw new Error(
+      "Section navigation keyboard destination failed: " +
+        JSON.stringify(railDestination)
+    );
+  await cdp.eval(`window.scrollTo({top:0,behavior:'instant'})`);
+  await sleep(500);
+  if (await cdp.eval(`Boolean(document.querySelector('button[title="Hero"]'))`))
+    throw new Error(
+      "Section navigation retained invisible controls after returning to top"
+    );
+  await cdp.send("Emulation.clearDeviceMetricsOverride");
+  console.log(
+    "SECTION_RAIL_KEYBOARD_REACHABILITY=PASS",
+    JSON.stringify({ sectionRail, railFocus, railDestination })
+  );
+
   const report = {
+    sectionRail,
+    railFocus,
+    railDestination,
     menuResults,
     companionResults,
     notFoundRecovery,
