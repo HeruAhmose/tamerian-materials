@@ -1226,10 +1226,19 @@ try {
     throw new Error(
       "Section navigation keyboard label failed: " + JSON.stringify(railFocus)
     );
+  await cdp.eval(`(() => {
+    const a=document.activeElement;
+    window.__railActivation=null;
+    a.addEventListener('click',event=>{
+      window.__railActivation={trusted:event.isTrusted,defaultPrevented:event.defaultPrevented,name:a.getAttribute('aria-label')};
+    },{once:true});
+  })()`);
   await cdp.send("Input.dispatchKeyEvent", {
     type: "keyDown",
     key: "Enter",
     code: "Enter",
+    text: "\r",
+    unmodifiedText: "\r",
     windowsVirtualKeyCode: 13,
   });
   await cdp.send("Input.dispatchKeyEvent", {
@@ -1238,13 +1247,28 @@ try {
     code: "Enter",
     windowsVirtualKeyCode: 13,
   });
-  await sleep(400);
-  const railDestination = await cdp.eval(`(() => {
-    const section=document.getElementById('tech');
-    const r=section.getBoundingClientRect();
-    return {focused:section.contains(document.activeElement),top:r.top,visible:r.top>=-1&&r.top<innerHeight};
-  })()`);
-  if (!railDestination.focused || !railDestination.visible)
+  let railDestination;
+  for (let attempt = 0; attempt < 32; attempt++) {
+    railDestination = await cdp.eval(`(() => {
+      const section=document.getElementById('tech');
+      const r=section.getBoundingClientRect();
+      return {activation:window.__railActivation,focused:section.contains(document.activeElement),active:document.activeElement?.outerHTML?.slice(0,160),top:r.top,visible:r.top>=-1&&r.top<innerHeight,scrollY};
+    })()`);
+    if (
+      railDestination.activation?.trusted &&
+      railDestination.focused &&
+      railDestination.visible
+    )
+      break;
+    await sleep(125);
+  }
+  if (
+    !railDestination.activation?.trusted ||
+    railDestination.activation.defaultPrevented ||
+    railDestination.activation.name !== "Technology" ||
+    !railDestination.focused ||
+    !railDestination.visible
+  )
     throw new Error(
       "Section navigation keyboard destination failed: " +
         JSON.stringify(railDestination)
