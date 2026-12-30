@@ -164,7 +164,7 @@ export default function Navigation({ visible }: { visible: boolean }) {
 
         {/* Mobile toggle */}
         <button
-          className="md:hidden flex flex-col gap-1.5 p-1 bg-transparent border-0"
+          className="md:hidden flex min-w-11 min-h-11 flex-col items-center justify-center gap-1.5 p-1 bg-transparent border-0"
           onClick={() => {
             setMobileOpen(!mobileOpen);
             play("click");
@@ -193,10 +193,11 @@ export default function Navigation({ visible }: { visible: boolean }) {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-8"
+            className="fixed inset-x-0 top-[84px] bottom-0 z-40 flex flex-col items-center gap-8 overflow-y-auto overscroll-contain pt-4 pb-8 md:hidden"
             style={{
               background: "rgba(3,3,8,0.97)",
               backdropFilter: "blur(20px)",
+              justifyContent: "safe center",
             }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -207,7 +208,7 @@ export default function Navigation({ visible }: { visible: boolean }) {
                 key={link.id}
                 href={link.href}
                 onClick={navigateSection}
-                className="text-xl font-semibold tracking-wider uppercase"
+                className="shrink-0 text-xl font-semibold tracking-wider uppercase"
                 style={{
                   fontFamily: "'Playfair Display', serif",
                   color: "#f0e8d8",
@@ -222,7 +223,7 @@ export default function Navigation({ visible }: { visible: boolean }) {
             <motion.a
               href="#contact"
               onClick={navigateSection}
-              className="mt-4 text-sm font-bold tracking-[0.1em] uppercase px-8 py-3"
+              className="mt-4 shrink-0 text-sm font-bold tracking-[0.1em] uppercase px-8 py-3"
               style={{ border: "1px solid #45e8d8", color: "#45e8d8" }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
