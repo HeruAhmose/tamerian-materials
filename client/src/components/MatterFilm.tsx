@@ -138,7 +138,10 @@ export default function MatterFilm({
           <p className="mb-4 font-mono text-xs text-[#82d9cd]">
             Documented provisional filing · U.S. App. No. 63/934,269
           </p>
-          <h1 className="mb-6 font-serif text-4xl leading-[1.02] text-[#f0e8d8] md:text-6xl xl:text-7xl">
+          <h1
+            id="materials-home-title"
+            className="mb-6 font-serif text-4xl leading-[1.02] text-[#f0e8d8] md:text-6xl xl:text-7xl"
+          >
             Where Carbon
             <br />
             Meets <em className="text-[#8bddd0]">Crystal</em>
