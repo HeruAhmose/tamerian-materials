@@ -1943,34 +1943,36 @@ export default function Home() {
       <ScrollToTop />
       <SoundToggle />
       {/* Content */}
-      <MatterFilm
-        onReplayIntro={
-          introComplete && !reducedMotion
-            ? trigger => {
-                replayTrigger.current = trigger;
-                setIntroReplay(value => value + 1);
-              }
-            : undefined
-        }
-      />
-      <ResearchProgress enabled={introComplete} />
-      <PatentBar />
-      <StatsRow />
-      <TechSection onCardClick={i => setModalCard(i)} />
-      <GlowDivider variant="circuit" color="#45e8d8" />
-      <CompositionSection />
-      <GlowDivider variant="hex" color="#a485ff" />
-      <EnergySection />
-      <GlowDivider variant="circuit" color="#e8c44a" />
-      <ManufacturingSection />
-      <GlowDivider variant="hex" color="#ff7eb6" />
-      <QuantumSection />
-      <GlowDivider variant="circuit" color="#ff7eb6" />
-      <ApplicationsSection />
-      <GlowDivider variant="hex" color="#45e8d8" />
-      <PatentsSection />
-      <AboutSection />
-      <ContactSection />
+      <main aria-labelledby="materials-home-title">
+        <MatterFilm
+          onReplayIntro={
+            introComplete && !reducedMotion
+              ? trigger => {
+                  replayTrigger.current = trigger;
+                  setIntroReplay(value => value + 1);
+                }
+              : undefined
+          }
+        />
+        <ResearchProgress enabled={introComplete} />
+        <PatentBar />
+        <StatsRow />
+        <TechSection onCardClick={i => setModalCard(i)} />
+        <GlowDivider variant="circuit" color="#45e8d8" />
+        <CompositionSection />
+        <GlowDivider variant="hex" color="#a485ff" />
+        <EnergySection />
+        <GlowDivider variant="circuit" color="#e8c44a" />
+        <ManufacturingSection />
+        <GlowDivider variant="hex" color="#ff7eb6" />
+        <QuantumSection />
+        <GlowDivider variant="circuit" color="#ff7eb6" />
+        <ApplicationsSection />
+        <GlowDivider variant="hex" color="#45e8d8" />
+        <PatentsSection />
+        <AboutSection />
+        <ContactSection />
+      </main>
       <Footer />
 
       {/* Tech Modal */}
